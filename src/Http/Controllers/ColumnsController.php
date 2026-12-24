@@ -13,7 +13,12 @@ use UAMSWeb\Aether\FilteredList\Table\Column;
 use UAMSWeb\Aether\FilteredList\Table\ItemParser;
 
 /**
- * Returns a table entry's columns and the role the parser gives each by default.
+ * Returns a table entry's columns and the role the parser suggests for each.
+ *
+ * The suggestion is the role a column takes when no editor has chosen one, before
+ * single roles are shared out: the parser gives Name and the other single roles to
+ * one column each, and which one depends on what an editor chose, so the field
+ * works that out from the suggestions and the stored choices.
  *
  * The column roles field calls it when an editor picks a table, before the entry
  * is saved. It answers 404 for an entry that does not exist or is not in the
@@ -26,7 +31,7 @@ final class ColumnsController extends CpController
      *
      * @param  string  $table  The table entry's id. The parameter is not named `entry`, which Statamic's
      *                         Control Panel routes bind to an entry object, so an unknown id can be answered 404 here.
-     * @return JsonResponse The columns, each `{key, label, role}`, and the required roles no column holds.
+     * @return JsonResponse The columns, each `{key, label, suggested}`, in table order.
      */
     public function __invoke(string $table): JsonResponse
     {
@@ -39,7 +44,7 @@ final class ColumnsController extends CpController
         // Only a user who can edit the table reads its columns
         $this->authorize('edit', $entry);
 
-        // Parse the table with no editor choices, so each column carries its default role
+        // Parse the table to read each column's key, label and suggested role
         $config = config(ServiceProvider::CONFIG_KEY);
         $config = is_array($config) ? $config : [];
 
@@ -51,9 +56,8 @@ final class ColumnsController extends CpController
             'columns' => array_map(static fn (Column $column): array => [
                 'key' => $column->key,
                 'label' => $column->label,
-                'role' => $column->role,
+                'suggested' => $column->suggested,
             ], $parsed['columns']),
-            'missing' => $parsed['missing'],
         ]);
     }
 }

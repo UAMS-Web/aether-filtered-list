@@ -35,7 +35,7 @@ it('stores only known roles under column keys, and nothing when none is chosen',
     'one change' => [['location' => 'filter'], ['location' => 'filter']],
     'two changes' => [['location' => 'filter', 'college' => 'hidden'], ['location' => 'filter', 'college' => 'hidden']],
     'an unknown role' => [['location' => 'banner', 'college' => 'group'], ['college' => 'group']],
-    'a list, not keyed' => [['filter'], null],
+    'a header of digits alone, which PHP keys as an integer' => [json_decode('{"2024":"filter"}', true), [2024 => 'filter']],
     'an empty key' => [['' => 'filter'], null],
     'a role that is not a string' => [['location' => ['filter']], null],
     'nothing chosen' => [[], null],
@@ -53,8 +53,9 @@ it('preloads the columns route, every role with its label, and the field holding
     // Read what the component starts with
     $meta = columnsFieldtype()->preload();
 
-    // Expect the route with a placeholder for the entry, the eleven roles in order, and the sibling field
+    // Expect the route with a placeholder for the entry, the eleven roles in order, the single roles, and the sibling field
     expect($meta['url'])->toEndWith('/cp/filtered-list/tables/__entry__/columns')
+        ->and($meta['singleRoles'])->toBe(Column::singleRoles())
         ->and(array_column($meta['roles'], 'value'))->toBe(Column::roles())
         ->and(array_column($meta['roles'], 'label'))->toBe(['Name', 'Subtitle', 'Group', 'Subgroup', 'Filter', 'Fact', 'Yes/no option', 'Description', 'Page link', 'Search keywords', 'Do not use'])
         ->and($meta['tableField'])->toBe('table');

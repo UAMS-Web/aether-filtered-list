@@ -99,40 +99,41 @@ beforeEach(function (): void {
     $this->actingAs($user);
 });
 
-it('lists the table columns with their default roles', function (): void {
-    // A table laid out like the Excel template, with one column no header names
+it('lists the table columns with their suggested roles', function (): void {
+    // A table laid out like the Excel template, a second column suggesting the name, and one no header names
     $table = tableEntry('t1', [
-        ['Program Name', 'College', 'Notes'],
-        ['Nursing', 'College of Nursing', 'Accredited'],
+        ['Program Name', 'Title', 'College', 'Notes'],
+        ['Nursing', 'Nursing (BSN)', 'College of Nursing', 'Accredited'],
     ]);
     serveEntries(['t1' => $table]);
     $checks = allowControlPanel(true);
 
-    // Expect each column with its key, label and default role, and the edit check run on the entry
+    // Expect each column with its key, label and suggested role, the second name included, and the
+    // edit check run on the entry
     $this->getJson(columnsUrl('t1'))
         ->assertOk()
         ->assertExactJson([
             'columns' => [
-                ['key' => 'programname', 'label' => 'Program Name', 'role' => 'name'],
-                ['key' => 'college', 'label' => 'College', 'role' => 'group'],
-                ['key' => 'notes', 'label' => 'Notes', 'role' => 'fact'],
+                ['key' => 'programname', 'label' => 'Program Name', 'suggested' => 'name'],
+                ['key' => 'title', 'label' => 'Title', 'suggested' => 'name'],
+                ['key' => 'college', 'label' => 'College', 'suggested' => 'group'],
+                ['key' => 'notes', 'label' => 'Notes', 'suggested' => 'fact'],
             ],
-            'missing' => [],
         ]);
     expect($checks->getArrayCopy())->toBe([$table]);
 });
 
-it('reports the name as missing when no column can be the name', function (): void {
-    // A table whose header row names nothing the parser reads as the name, and one with no rows
+it('lists no columns for a table with no rows, and a key for a header of digits alone', function (): void {
+    // A table with no rows, and one whose header is a year
     serveEntries([
-        'no-name' => tableEntry('no-name', [['Location'], ['Little Rock']]),
         'empty' => tableEntry('empty', []),
+        'years' => tableEntry('years', [['Name', '2024'], ['Nursing', 'yes']]),
     ]);
     allowControlPanel(true);
 
-    // Expect the name reported missing, and no columns for the empty table
-    $this->getJson(columnsUrl('no-name'))->assertOk()->assertJsonPath('missing', ['name']);
-    $this->getJson(columnsUrl('empty'))->assertOk()->assertExactJson(['columns' => [], 'missing' => ['name']]);
+    // Expect no columns, and the year's key as the parser normalizes it
+    $this->getJson(columnsUrl('empty'))->assertOk()->assertExactJson(['columns' => []]);
+    $this->getJson(columnsUrl('years'))->assertOk()->assertJsonPath('columns.1.key', '2024');
 });
 
 it('reads the table field and source collection the config names', function (): void {
@@ -169,10 +170,15 @@ it('answers 403 to a user who cannot edit the table', function (): void {
         ->assertJsonMissingPath('columns');
 });
 
-it('serves the route only under the Control Panel', function (): void {
-    // Expect the named route under the Control Panel's path
-    expect(columnsUrl('t1'))->toEndWith('/cp/filtered-list/tables/t1/columns');
-    expect(ServiceProvider::sourceCollection())->toBe('tables');
+it('serves the route under the Control Panel, and refuses a signed-out request', function (): void {
+    // A table, and no signed-in user
+    serveEntries(['t1' => tableEntry('t1', [['Name'], ['Nursing']])]);
+    auth()->logout();
+
+    // Expect the Control Panel's path, and the request refused before the controller reads anything
+    expect(columnsUrl('t1'))->toEndWith('/cp/filtered-list/tables/t1/columns')
+        ->and(ServiceProvider::sourceCollection())->toBe('tables');
+    $this->getJson(columnsUrl('t1'))->assertUnauthorized()->assertJsonMissingPath('columns');
 });
 
 // cspell:ignore programname

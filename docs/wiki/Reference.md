@@ -25,7 +25,7 @@ return [
 
 ## The block
 
-**Column Roles** stores only the roles an editor changes, keyed by the column's normalized header (lowercase letters and digits). The roles are Name, Subtitle, Group, Subgroup, Filter, Fact, Yes/no option, Description, Page link, Search keywords and Do not use.
+**Column Roles** stores only the roles an editor changes, keyed by the column's normalized header (lowercase letters and digits), and clears them when another table is chosen. Name, Subtitle, Group, Subgroup, Description, Page link and Search keywords go to one column each: a column chosen for one takes it first, then the first column that suggests it, and any other is shown as a fact. The roles are Name, Subtitle, Group, Subgroup, Filter, Fact, Yes/no option, Description, Page link, Search keywords and Do not use.
 
 The block's handle is `uamsweb_block_filtered_list`, in the page builder's Interactive group. Its fields are the fieldset `aether-filtered-list::uamsweb_block_filtered_list`, and the host renders it through `partial:page_builder/uamsweb_block_filtered_list`, which a view of the same name in the host's `resources/views` overrides.
 

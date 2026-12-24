@@ -44,7 +44,7 @@ class FilteredListColumns extends Fieldtype
     /**
      * What the component needs before any table is chosen.
      *
-     * @return array{url: string, roles: list<array{value: string, label: string}>, tableField: string} The columns route with `__entry__` in place of the entry id, the roles with their labels, and the sibling field holding the table.
+     * @return array{url: string, roles: list<array{value: string, label: string}>, singleRoles: list<string>, tableField: string} The columns route with `__entry__` in place of the entry id, the roles with their labels (the component translates them), the roles one column at most holds, and the sibling field holding the table.
      */
     #[\Override]
     public function preload(): array
@@ -52,16 +52,15 @@ class FilteredListColumns extends Fieldtype
         // List the roles in the order the editor reads them
         $roles = [];
         foreach (Column::labels() as $role => $label) {
-            $translated = __($label);
-            $roles[] = ['value' => $role, 'label' => is_string($translated) ? $translated : $label];
+            $roles[] = ['value' => $role, 'label' => $label];
         }
 
         $tableField = $this->config('source_field');
-        $url = cp_route('filtered-list.columns', ['table' => '__entry__']);
 
         return [
-            'url' => is_string($url) ? $url : '',
+            'url' => route('statamic.cp.filtered-list.columns', ['table' => '__entry__']),
             'roles' => $roles,
+            'singleRoles' => Column::singleRoles(),
             'tableField' => is_string($tableField) && $tableField !== '' ? $tableField : 'table',
         ];
     }
@@ -70,7 +69,7 @@ class FilteredListColumns extends Fieldtype
      * The stored roles, for the component.
      *
      * @param  mixed  $data  The stored value.
-     * @return array<string, string> The roles an editor chose, keyed by column key.
+     * @return array<array-key, string> The roles an editor chose, keyed by column key.
      */
     #[\Override]
     public function preProcess($data): array
@@ -82,7 +81,7 @@ class FilteredListColumns extends Fieldtype
      * The roles to store: only known roles under a column key, or null when there are none.
      *
      * @param  mixed  $data  The component's value.
-     * @return array<string, string>|null The roles an editor chose, keyed by column key.
+     * @return array<array-key, string>|null The roles an editor chose, keyed by column key.
      */
     #[\Override]
     public function process($data): ?array
@@ -93,16 +92,19 @@ class FilteredListColumns extends Fieldtype
     }
 
     /**
-     * Keep the entries of a value that name a known role under a non-empty string key.
+     * Keep the entries of a value that name a known role under a non-empty key.
+     *
+     * A header of digits alone, such as `2024`, normalizes to a key PHP holds as an
+     * integer, in a decoded request and in YAML alike, so an integer key is kept too.
      *
      * @param  mixed  $data  A stored or submitted value.
-     * @return array<string, string> The roles, keyed by column key.
+     * @return array<array-key, string> The roles, keyed by column key.
      */
     private static function roles(mixed $data): array
     {
         $roles = [];
         foreach (is_array($data) ? $data : [] as $key => $role) {
-            if (is_string($key) && $key !== '' && in_array($role, Column::roles(), true)) {
+            if ($key !== '' && is_string($role) && in_array($role, Column::roles(), true)) {
                 $roles[$key] = $role;
             }
         }
