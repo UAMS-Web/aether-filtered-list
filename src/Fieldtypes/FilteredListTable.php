@@ -27,11 +27,15 @@ class FilteredListTable extends Entries
     protected static $handle = 'filtered_list_table';
 
     /**
-     * Whether the blueprint builder offers the fieldtype.
-     *
-     * @var bool
+     * Whether the blueprint builder offers the fieldtype: never, since it exists only
+     * for the block. A method rather than the `$selectable` property, so the line runs
+     * and coverage can tie it to its test.
      */
-    protected $selectable = false;
+    #[\Override]
+    public function selectable(): bool
+    {
+        return false;
+    }
 
     /**
      * The collection the config names, as the one collection the field reads.
