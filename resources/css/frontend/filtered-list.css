@@ -1,0 +1,388 @@
+/*
+ * The Filtered List block's stylesheet, in UAMS branding.
+ *
+ * Every rule is scoped to the block's own class names: `.uamsweb-filtered-list` for the list the
+ * `filtered_list` tag renders, and `.filtered-list` for the page builder band around it. The
+ * band's background (white, gray, or auto, which alternates against the neighboring blocks) and
+ * its heading styles come from the host theme; this file sets the widths and everything inside.
+ *
+ * The colors meet WCAG AA on both backgrounds the band can have, white (#fff) and gray (#faf8f9):
+ * text 4.5:1 and more, control borders and the focus ring 3:1 and more. The pull request that
+ * added this file records each ratio.
+ */
+
+/* The band: the heading, list and button stop at the chosen width, centered */
+.filtered-list {
+    --uamsweb-filtered-list-width: 1020px;
+}
+
+.filtered-list.filtered-list-content {
+    --uamsweb-filtered-list-width: 630px;
+}
+
+.filtered-list > .container-fluid {
+    max-width: calc(var(--uamsweb-filtered-list-width) + 2rem);
+    margin-inline: auto;
+}
+
+.filtered-list .module-title {
+    text-align: center;
+}
+
+/* The list */
+.uamsweb-filtered-list {
+    --uamsweb-filtered-list-accent: #9d2235;
+    --uamsweb-filtered-list-text: #212121;
+    --uamsweb-filtered-list-muted: #5d5b5c;
+    --uamsweb-filtered-list-border: #767475;
+    --uamsweb-filtered-list-rule: #dcdadb;
+    --uamsweb-filtered-list-focus: #1a365c;
+    --uamsweb-filtered-list-surface: #fff;
+
+    color: var(--uamsweb-filtered-list-text);
+    overflow-wrap: break-word;
+}
+
+/* `hidden` wins over every display rule below: the form before the script runs, filtered-out cards,
+   and each card's inline details once the window replaces them */
+.uamsweb-filtered-list [hidden] {
+    display: none !important;
+}
+
+.uamsweb-filtered-list .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.uamsweb-filtered-list :focus-visible {
+    outline: 3px solid var(--uamsweb-filtered-list-focus);
+    outline-offset: 2px;
+}
+
+/* The search box and filters */
+.uamsweb-filtered-list__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    max-width: 630px;
+    margin: 0 auto 1.5rem;
+}
+
+.uamsweb-filtered-list__filters--wide {
+    max-width: 1020px;
+}
+
+.uamsweb-filtered-list__field,
+.uamsweb-filtered-list__group {
+    flex: 1 1 14rem;
+    min-width: 0;
+}
+
+.uamsweb-filtered-list__field--search {
+    flex-basis: 100%;
+}
+
+.uamsweb-filtered-list__field label,
+.uamsweb-filtered-list__group legend {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-weight: 600;
+}
+
+.uamsweb-filtered-list__field input,
+.uamsweb-filtered-list__field select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--uamsweb-filtered-list-border);
+    border-radius: 0.25rem;
+    background-color: var(--uamsweb-filtered-list-surface);
+    color: var(--uamsweb-filtered-list-text);
+    font: inherit;
+    line-height: 1.5;
+}
+
+.uamsweb-filtered-list__group {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.uamsweb-filtered-list__group legend {
+    padding: 0;
+    float: left;
+    width: 100%;
+}
+
+.uamsweb-filtered-list__group legend + * {
+    clear: left;
+}
+
+.uamsweb-filtered-list__check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.25rem 0;
+}
+
+.uamsweb-filtered-list__check input {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0.125rem 0 0;
+    accent-color: var(--uamsweb-filtered-list-accent);
+}
+
+.uamsweb-filtered-list__actions {
+    display: flex;
+    flex-basis: 100%;
+    justify-content: flex-end;
+}
+
+.uamsweb-filtered-list__reset {
+    min-height: 2.75rem;
+    padding: 0.5rem 1.25rem;
+    border: 2px solid var(--uamsweb-filtered-list-accent);
+    border-radius: 0.25rem;
+    background-color: var(--uamsweb-filtered-list-surface);
+    color: var(--uamsweb-filtered-list-accent);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.uamsweb-filtered-list__reset:hover {
+    background-color: var(--uamsweb-filtered-list-accent);
+    color: #fff;
+}
+
+/* The count and the empty message */
+.uamsweb-filtered-list__status {
+    margin: 0 0 1rem;
+    text-align: center;
+}
+
+.uamsweb-filtered-list__empty {
+    padding: 1.5rem 0;
+    text-align: center;
+}
+
+.uamsweb-filtered-list__empty p {
+    margin: 0 0 1rem;
+}
+
+/* The cards: one column at 320 pixels, as many as fit above it */
+.uamsweb-filtered-list__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.uamsweb-filtered-list__card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0;
+    padding: 1.25rem;
+    border: 1px solid var(--uamsweb-filtered-list-rule);
+    border-top: 4px solid var(--uamsweb-filtered-list-accent);
+    border-radius: 0.25rem;
+    background-color: var(--uamsweb-filtered-list-surface);
+    transition: box-shadow 0.2s ease-in-out;
+}
+
+.uamsweb-filtered-list__card:hover {
+    box-shadow: 0 0.5rem 1rem rgb(33 33 33 / 15%);
+}
+
+.uamsweb-filtered-list__name {
+    margin: 0 0 0.5rem;
+    color: var(--uamsweb-filtered-list-accent);
+    font-size: 1.25rem;
+    line-height: 1.3;
+}
+
+.uamsweb-filtered-list__open {
+    display: inline;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.15em;
+    cursor: pointer;
+}
+
+.uamsweb-filtered-list__open:hover {
+    text-decoration-thickness: 2px;
+}
+
+.uamsweb-filtered-list__item-group {
+    margin: 0 0 0.75rem;
+    color: var(--uamsweb-filtered-list-muted);
+}
+
+.uamsweb-filtered-list__item-subgroup {
+    display: block;
+}
+
+.uamsweb-filtered-list__facts {
+    margin: 0 0 0.75rem;
+}
+
+.uamsweb-filtered-list__fact {
+    margin: 0 0 0.375rem;
+}
+
+.uamsweb-filtered-list__fact dt {
+    font-weight: 600;
+}
+
+.uamsweb-filtered-list__fact dd {
+    margin: 0;
+}
+
+.uamsweb-filtered-list__details {
+    margin-top: auto;
+}
+
+.uamsweb-filtered-list__description {
+    margin: 0 0 0.75rem;
+}
+
+.uamsweb-filtered-list__cta-wrap {
+    margin: 0;
+}
+
+.uamsweb-filtered-list__cta {
+    color: var(--uamsweb-filtered-list-accent);
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+/* The details window */
+.uamsweb-filtered-list__dialog {
+    box-sizing: border-box;
+    width: min(40rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    padding: 0;
+    border: 0;
+    border-top: 4px solid var(--uamsweb-filtered-list-accent);
+    border-radius: 0.25rem;
+    background-color: #fff;
+    color: var(--uamsweb-filtered-list-text);
+    box-shadow: 0 1rem 2rem rgb(33 33 33 / 30%);
+}
+
+.uamsweb-filtered-list__dialog::backdrop {
+    background-color: rgb(33 33 33 / 60%);
+}
+
+.uamsweb-filtered-list__dialog-inner {
+    position: relative;
+    padding: 1.5rem;
+}
+
+.uamsweb-filtered-list__dialog-title {
+    margin: 0 0 1rem;
+    padding-right: 3rem;
+    color: var(--uamsweb-filtered-list-accent);
+    font-size: 1.5rem;
+    line-height: 1.3;
+}
+
+.uamsweb-filtered-list__close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.25rem;
+    background: none;
+    color: var(--uamsweb-filtered-list-text);
+    cursor: pointer;
+}
+
+.uamsweb-filtered-list__close:hover {
+    background-color: #f0eeef;
+}
+
+/* Reduced motion: no hover shadow, and so nothing to animate */
+@media (prefers-reduced-motion: reduce) {
+    .uamsweb-filtered-list__card {
+        transition: none;
+    }
+
+    .uamsweb-filtered-list__card:hover {
+        box-shadow: none;
+    }
+}
+
+/* Forced colors: the system draws borders and text; outlines carry focus, and every control keeps
+   a border it would otherwise lose */
+@media (forced-colors: active) {
+    .uamsweb-filtered-list :focus-visible {
+        outline-color: Highlight;
+    }
+
+    .uamsweb-filtered-list__card,
+    .uamsweb-filtered-list__dialog {
+        border: 1px solid CanvasText;
+    }
+
+    .uamsweb-filtered-list__close {
+        border: 1px solid ButtonText;
+    }
+
+    .uamsweb-filtered-list__open {
+        color: LinkText;
+    }
+}
+
+/* Print: every card, with its description and link, and no form or buttons */
+@media print {
+    .uamsweb-filtered-list__filters,
+    .uamsweb-filtered-list__status,
+    .uamsweb-filtered-list__empty,
+    .uamsweb-filtered-list__open,
+    .uamsweb-filtered-list__dialog {
+        display: none !important;
+    }
+
+    .uamsweb-filtered-list .uamsweb-filtered-list__card[hidden] {
+        display: flex !important;
+    }
+
+    .uamsweb-filtered-list .uamsweb-filtered-list__details[hidden] {
+        display: block !important;
+    }
+
+    .uamsweb-filtered-list [data-fl-name][hidden] {
+        display: inline !important;
+    }
+
+    .uamsweb-filtered-list__card {
+        break-inside: avoid;
+        box-shadow: none;
+    }
+}

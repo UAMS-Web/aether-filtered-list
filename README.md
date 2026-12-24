@@ -2,7 +2,7 @@
 
 A Statamic add-on that adds a page builder block showing a table as a searchable, filterable list of cards in UAMS branding.
 
-The add-on registers the Filtered List block with the page builder, lets an editor set each column's role, and renders the table as cards, read from the table entry on every request. A script searches and filters the cards and opens each card's details in a window; without it, every card shows its description and link. The stylesheet, and the compact list and sortable table styles, are tracked by the open issues in this repository; until they land, every block shows as cards.
+The add-on registers the Filtered List block with the page builder, lets an editor set each column's role, and renders the table as cards, read from the table entry on every request. A script searches and filters the cards and opens each card's details in a window; without it, every card shows its description and link. A stylesheet gives the cards their UAMS look. The compact list and sortable table styles are tracked by the open issues in this repository; until they land, every block shows as cards.
 
 ## Requirements
 
@@ -22,13 +22,13 @@ Statamic discovers the service provider through `extra.laravel.providers` in `co
 php artisan vendor:publish --tag=aether-filtered-list-config
 ```
 
-The block's script is published to `public/vendor/aether-filtered-list/frontend/` with the add-on's other built files. `php artisan statamic:install` publishes it after a `composer update`; to publish it by hand:
+The block's script and stylesheet are published to `public/vendor/aether-filtered-list/frontend/` with the add-on's other built files. `php artisan statamic:install` publishes them after a `composer update`; to publish them by hand:
 
 ```bash
 php artisan vendor:publish --tag=aether-filtered-list --force
 ```
 
-Each block loads the script itself, so a page without the block does not request it.
+Each block loads the script and the stylesheet itself, so a page without the block requests neither. The stylesheet styles only the block's own class names, and leaves the band's background and heading to the theme.
 
 ## Configuration
 

@@ -34,7 +34,8 @@ it('publishes the built script to public/vendor/aether-filtered-list/frontend un
     // Expect the built directory, holding the script, to publish beside the add-on's other assets
     expect(array_map(realpath(...), array_keys($frontend)))->toBe([realpath(__DIR__.'/../../resources/dist/frontend')])
         ->and(array_values($frontend))->toBe([public_path('vendor/aether-filtered-list/frontend')])
-        ->and(is_file(ServiceProvider::frontendPath().'/filtered-list.js'))->toBeTrue();
+        ->and(is_file(ServiceProvider::frontendPath().'/filtered-list.js'))->toBeTrue()
+        ->and(is_file(ServiceProvider::frontendPath().'/filtered-list.css'))->toBeTrue();
 });
 
 it('versions the script URL by the built file’s contents', function (): void {
@@ -43,6 +44,15 @@ it('versions the script URL by the built file’s contents', function (): void {
 
     // Expect the published path with the hash as its version
     expect(ServiceProvider::scriptUrl())->toBe(asset('vendor/aether-filtered-list/frontend/filtered-list.js').'?v='.$hash);
+});
+
+it('versions the stylesheet URL by the built file’s contents', function (): void {
+    // Read the hash of the built stylesheet, which differs from the script's
+    $hash = hash_file('xxh32', ServiceProvider::frontendPath().'/filtered-list.css');
+    expect($hash)->not->toBe(hash_file('xxh32', ServiceProvider::frontendPath().'/filtered-list.js'));
+
+    // Expect the published path with the hash as its version
+    expect(ServiceProvider::stylesheetUrl())->toBe(asset('vendor/aether-filtered-list/frontend/filtered-list.css').'?v='.$hash);
 });
 
 it('merges the config defaults under the filtered-list key', function (): void {

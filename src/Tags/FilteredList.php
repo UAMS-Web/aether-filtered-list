@@ -138,6 +138,7 @@ final class FilteredList extends Tags
             'id' => 'filtered-list-'.self::$rendered,
             'heading' => $this->text('block_heading'),
             'script' => ServiceProvider::scriptUrl(),
+            'stylesheet' => ServiceProvider::stylesheetUrl(),
             'cards' => $cards,
             'groups' => $groups,
             'plural' => $plural,

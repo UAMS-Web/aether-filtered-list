@@ -300,6 +300,19 @@ it('renders cell markup as text', function (): void {
         ->and($scripts->item(0)?->getAttribute('src'))->toBe(ServiceProvider::scriptUrl());
 });
 
+it('links the block’s stylesheet first, before the form and the cards', function (): void {
+    // Render the block
+    $document = cardsDocument(renderCards());
+
+    // Expect one stylesheet link, the first thing in the block, pointing at the published stylesheet
+    $links = $document->querySelectorAll('link');
+    $first = $document->querySelector('.uamsweb-filtered-list')?->firstElementChild;
+    expect($links->length)->toBe(1)
+        ->and($links->item(0)?->getAttribute('rel'))->toBe('stylesheet')
+        ->and($links->item(0)?->getAttribute('href'))->toBe(ServiceProvider::stylesheetUrl())
+        ->and($first?->tagName)->toBe('LINK');
+});
+
 it('shows a person who can use the Control Panel why the block cannot render, and visitors nothing', function (array $values, string $notice): void {
     // No usable table for the block
     serveEntries([
