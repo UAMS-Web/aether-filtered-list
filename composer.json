@@ -1,6 +1,7 @@
 {
     "name": "uams-web/aether-filtered-list",
     "description": "A page builder block that shows a table as a searchable, filterable list of cards in UAMS branding.",
+    "license": "MIT",
     "keywords": [
         "statamic",
         "statamic-addon",

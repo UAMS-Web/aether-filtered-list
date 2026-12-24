@@ -36,6 +36,10 @@ The settings are read under the `filtered-list` key, and publishing writes them 
 | `no_values` | `no`, `n`, `false`, `0` | The values read as no. |
 | `checkbox_max_choices` | `8` | The most choices a filter shows as checkboxes; a filter with more is shown as a dropdown. |
 
+## License
+
+MIT. See [`LICENSE`](LICENSE).
+
 ## Development
 
 - [Development guide](docs/DEVELOPMENT.md): the host application the add-on is exercised in, and the commands to run.
