@@ -1,11 +1,30 @@
 {{#
-    The Filtered List block, as the page builder's templates call it: partial:page_builder/uamsweb_block_filtered_list.
-    The list itself is built in later releases; until then the block shows a notice naming what it still needs.
+	@name UAMS Filtered List
+	@desc The Filtered List block, as the page builder's templates call it: partial:page_builder/uamsweb_block_filtered_list.
+	      The filtered_list tag reads the chosen table on every request and gives back the list as HTML it escaped
+	      itself, or a notice naming what the block needs, which only a person who can use the Control Panel gets.
+	      Visitors get nothing from a block that cannot render.
+	@set page.page_builder.uamsweb_block_filtered_list
 #}}
-<div class="uamsweb-filtered-list-placeholder" data-filtered-list-placeholder>
-    {{ if ! table || ! block_heading }}
-        <p>The Filtered List block needs: {{ if ! table }}a table{{ /if }}{{ if ! table && ! block_heading }}, {{ /if }}{{ if ! block_heading }}a heading{{ /if }}.</p>
-    {{ else }}
-        <p>The Filtered List block for {{ block_heading | sanitize }} is not shown yet: its list display arrives in a later release.</p>
-    {{ /if }}
-</div>
+
+{{ filtered_list }}
+	{{ if filtered_list_notice }}
+		<div class="uamsweb-filtered-list-notice" role="note" data-filtered-list-notice><p>{{ filtered_list_notice | entities }}</p></div>
+	{{ elseif filtered_list_panel }}
+		{{ block_id = {page_builder_block_auto_id} }}
+		{{
+			partial:page_builder/uamsweb_block
+			auto_block_id="true"
+			:block_class="content_width == 'content' ? 'filtered-list filtered-list-content' : 'filtered-list filtered-list-wide'"
+			:block_aria_label="block_heading"
+		}}
+			{{ partial:page_builder/components/container_row }}
+				{{ partial:page_builder/components/block_header }}
+				<div class="col-12">
+					{{ filtered_list_panel }}
+				</div>
+				{{ partial:page_builder/components/block_more }}
+			{{ /partial:page_builder/components/container_row }}
+		{{ /partial:page_builder/uamsweb_block }}
+	{{ /if }}
+{{ /filtered_list }}

@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Gate;
 use Statamic\Auth\File\User as StatamicUser;
-use Statamic\Entries\Entry as EntryObject;
-use Statamic\Facades\Collection;
-use Statamic\Facades\Entry;
 use Statamic\Facades\User;
 use UAMSWeb\Aether\FilteredList\ServiceProvider;
 
@@ -19,36 +16,6 @@ use UAMSWeb\Aether\FilteredList\ServiceProvider;
  *
  * @command  vendor/bin/pest tests/Integration/ColumnsRouteTest.php
  */
-
-/**
- * Serve entries from memory by id, and nothing else.
- *
- * @param  array<string, EntryObject>  $entries  The entries, by id.
- */
-function serveEntries(array $entries): void
-{
-    Entry::partialMock()->shouldReceive('find')->andReturnUsing(static fn (mixed $id): ?EntryObject => is_string($id) ? $entries[$id] ?? null : null);
-}
-
-/**
- * A table entry in the given collection, held in memory, holding the given rows.
- *
- * @param  list<list<string>>  $rows  The table's cells, header first.
- */
-function tableEntry(string $id, array $rows, string $collection = 'tables', string $field = 'table_data'): EntryObject
-{
-    // Make the entry and its collection without saving either
-    $entry = Entry::make();
-    if (! $entry instanceof EntryObject) {
-        throw new RuntimeException('Statamic made no entry object.');
-    }
-
-    $entry->id($id);
-    $entry->collection(Collection::make($collection));
-    $entry->data([$field => array_map(static fn (array $cells): array => ['cells' => $cells], $rows)]);
-
-    return $entry;
-}
 
 /**
  * Let the signed-in user into the Control Panel, and answer the `edit` check with $canEdit.

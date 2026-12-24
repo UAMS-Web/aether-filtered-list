@@ -1,0 +1,336 @@
+<?php
+
+declare(strict_types=1);
+
+use Dom\HTMLDocument;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
+use Statamic\Auth\File\User as StatamicUser;
+use Statamic\Facades\User;
+
+/**
+ * The Filtered List block's cards style, rendered through the block's view and the page builder's
+ * wrappers as a page renders it.
+ *
+ * Tables are entries held in memory and found through a partial mock of the Entry facade, so
+ * nothing is written to the Stache and the tests stay safe to run in parallel.
+ *
+ * @command  vendor/bin/pest tests/Integration/CardsStyleTest.php
+ */
+
+/**
+ * The sample table: three programs, a row with no name, and a column for each role.
+ *
+ * @return list<list<string>> The cells, header first.
+ */
+function sampleRows(): array
+{
+    return [
+        ['Program Name', 'Credential', 'College', 'Format', 'Length', 'Evening Classes', 'Part Time', 'Description', 'Page URL'],
+        ['Pharmacy', 'PharmD', 'College of Pharmacy', 'On campus', '4 years', 'no', 'yes', 'Prepare to practice pharmacy.', 'https://example.edu/pharmacy'],
+        ['Nursing', 'BSN', 'College of Nursing', 'On campus, Online', '4 years', 'yes', 'yes', 'Become a nurse.', '/nursing'],
+        ['', 'MS', 'College of Nursing', 'Online', '2 years', 'no', 'no', 'A row with no name.', '/none'],
+        ['Medicine', 'MD', 'College of Medicine', 'On campus', '4 years', 'no', 'no', '', ''],
+    ];
+}
+
+/**
+ * The roles the sample table's columns take.
+ *
+ * @return array<string, string> The roles, by column key.
+ */
+function sampleRoles(): array
+{
+    return [
+        'programname' => 'name',
+        'credential' => 'subtitle',
+        'college' => 'group',
+        'format' => 'filter',
+        'length' => 'fact',
+        'eveningclasses' => 'option',
+        'parttime' => 'option',
+        'description' => 'description',
+        'pageurl' => 'url',
+    ];
+}
+
+/**
+ * Render the block as a page builder set renders it.
+ *
+ * @param  array<array-key, mixed>  $values  The block's values, by handle, merged over a valid block on the sample table.
+ * @return string The rendered HTML.
+ */
+function renderCards(array $values = []): string
+{
+    $values = [
+        'id' => 'abc',
+        'table' => ['t1'],
+        'column_roles' => sampleRoles(),
+        'block_heading' => 'Degree Programs',
+        'item_singular' => 'program',
+        'item_plural' => 'programs',
+        'background_color' => 'bg-white',
+        ...array_filter($values, is_string(...), ARRAY_FILTER_USE_KEY),
+    ];
+
+    /** @var view-string $view */
+    $view = 'page_builder._uamsweb_block_filtered_list';
+
+    return View::make($view, [...$values, 'block' => $values])->render();
+}
+
+/**
+ * Parse rendered HTML into a document to query.
+ */
+function cardsDocument(string $html): HTMLDocument
+{
+    return HTMLDocument::createFromString('<!DOCTYPE html><html lang="en"><body>'.$html.'</body></html>', LIBXML_NOERROR);
+}
+
+/**
+ * The text of each element a selector matches, with whitespace collapsed.
+ *
+ * @return list<string> The texts.
+ */
+function texts(HTMLDocument $document, string $selector): array
+{
+    $texts = [];
+    foreach ($document->querySelectorAll($selector) as $element) {
+        $texts[] = trim((string) preg_replace('/[\s\x{00A0}]+/u', ' ', $element->textContent ?? ''));
+    }
+
+    return $texts;
+}
+
+/**
+ * Sign in a user, who can use the Control Panel when $editor is true.
+ */
+function signIn(bool $editor): void
+{
+    $user = User::make();
+    if (! $user instanceof StatamicUser) {
+        throw new RuntimeException('Statamic made no user object.');
+    }
+
+    $user->id('someone');
+    $user->email('someone@example.com');
+    // Every gate check reads the latest answer, because the first gate to answer wins
+    $GLOBALS['cardsEditor'] = $editor;
+    Gate::before(static fn (mixed $who, string $ability): ?bool => $ability === 'access cp' ? $GLOBALS['cardsEditor'] : null);
+    test()->actingAs($user);
+}
+
+beforeEach(function (): void {
+    serveEntries(['t1' => tableEntry('t1', sampleRows())]);
+});
+
+it('renders a card for each named row, in natural order, under the block heading', function (): void {
+    // Render the sample table
+    $document = cardsDocument(renderCards());
+
+    // Expect the level-two block heading, and a level-three name for each named row
+    expect(texts($document, 'h2.module-title'))->toBe(['Degree Programs'])
+        ->and(texts($document, 'li.uamsweb-filtered-list__card h3 [data-fl-name]'))->toBe(['Medicine (MD)', 'Nursing (BSN)', 'Pharmacy (PharmD)'])
+        ->and(texts($document, '.uamsweb-filtered-list__item-group'))->toBe(['College of Medicine', 'College of Nursing', 'College of Pharmacy'])
+        ->and(texts($document, '[data-fl-status]'))->toBe(['3 programs'])
+        ->and(renderCards())->not->toContain('A row with no name');
+});
+
+it('lists each card’s facts in column order, with the yes options as one fact', function (): void {
+    // Render the sample table
+    $document = cardsDocument(renderCards());
+
+    // Expect Nursing's format values, its length and its two yes options
+    $nursing = $document->querySelectorAll('li.uamsweb-filtered-list__card')->item(1);
+    expect($nursing)->not->toBeNull();
+    $facts = [];
+    foreach ($nursing?->querySelectorAll('.uamsweb-filtered-list__fact') ?? [] as $fact) {
+        $facts[trim($fact->querySelector('dt')->textContent ?? '')] = trim($fact->querySelector('dd')->textContent ?? '');
+    }
+
+    expect($facts)->toBe(['Format' => 'On campus, Online', 'Length' => '4 years', 'Options' => 'Evening Classes, Part Time']);
+});
+
+it('renders the filter form: search, the group dropdown, a checkbox group per filter, the options and Reset', function (): void {
+    // Render the sample table
+    $document = cardsDocument(renderCards());
+    $form = $document->querySelector('form[data-fl-filters]');
+
+    // Expect the hidden search form, labelled with the plural noun
+    expect($form?->getAttribute('role'))->toBe('search')
+        ->and($form?->getAttribute('aria-label'))->toBe('Filter programs')
+        ->and($form?->hasAttribute('hidden'))->toBeTrue()
+        ->and(texts($document, 'label[for$="-search"]'))->toBe(['Search programs']);
+
+    // Expect the group dropdown first, then the format checkboxes, then the options
+    expect(texts($document, '[data-fl-group] > label, [data-fl-group] > legend'))->toBe(['College', 'Format', 'Options'])
+        ->and(texts($document, '[data-fl-group="0"] option'))->toBe(['All', 'College of Medicine', 'College of Nursing', 'College of Pharmacy'])
+        ->and(texts($document, '[data-fl-group="1"] input[type="checkbox"] + label'))->toBe(['On campus', 'Online'])
+        ->and(texts($document, '[data-fl-group="2"] input[type="checkbox"] + label'))->toBe(['Evening Classes', 'Part Time'])
+        ->and(texts($document, 'form button[type="reset"]'))->toBe(['Reset filters']);
+
+    // Expect each checkbox labelled by its own id
+    foreach ($document->querySelectorAll('form input[type="checkbox"]') as $box) {
+        expect($document->querySelectorAll('label[for="'.$box->getAttribute('id').'"]')->length)->toBe(1);
+    }
+});
+
+it('marks each card with its search text and its choices in each filter group', function (): void {
+    // Render the sample table
+    $nursing = cardsDocument(renderCards())->querySelectorAll('li[data-fl-card]')->item(1);
+
+    // Expect the positions of Nursing's college, formats and options
+    expect($nursing?->getAttribute('data-search'))->toContain('nursing (bsn)')->toContain('college of nursing')
+        ->and($nursing?->getAttribute('data-fl-g-0'))->toBe('1')
+        ->and($nursing?->getAttribute('data-fl-g-1'))->toBe('0 1')
+        ->and($nursing?->getAttribute('data-fl-g-2'))->toBe('0 1');
+});
+
+it('gives a card with details a details window, and shows the details inline without JavaScript', function (): void {
+    // Render the sample table
+    $document = cardsDocument(renderCards());
+    $cards = $document->querySelectorAll('li[data-fl-card]');
+    $pharmacy = $cards->item(2);
+    $button = $pharmacy?->querySelector('button[data-fl-open]');
+    $dialog = $pharmacy?->querySelector('dialog[data-fl-dialog]');
+
+    // Expect a hidden name button controlling the card's own dialog
+    expect($button?->hasAttribute('hidden'))->toBeTrue()
+        ->and($button?->getAttribute('aria-haspopup'))->toBe('dialog')
+        ->and($button?->getAttribute('aria-controls'))->toBe($dialog?->getAttribute('id'));
+
+    // Expect the dialog titled by the item's name, holding the description and the named link
+    $title = $document->getElementById((string) $dialog?->getAttribute('aria-labelledby'));
+    expect(trim($title->textContent ?? ''))->toBe('Pharmacy (PharmD)')
+        ->and(texts($document, '#'.$dialog?->getAttribute('id').' .uamsweb-filtered-list__description'))->toBe(['Prepare to practice pharmacy.'])
+        ->and($dialog?->querySelector('a')?->getAttribute('href'))->toBe('https://example.edu/pharmacy')
+        ->and(trim($dialog?->querySelector('a')->textContent ?? ''))->toBe('Visit the page for Pharmacy (PharmD)')
+        ->and(trim($dialog?->querySelector('button[data-fl-close]')->textContent ?? ''))->toBe('Close');
+
+    // Expect the same details shown on the card, not hidden
+    $inline = $pharmacy?->querySelector('[data-fl-details]');
+    expect($inline?->hasAttribute('hidden'))->toBeFalse()
+        ->and(trim($inline?->querySelector('a')->textContent ?? ''))->toBe('Visit the page for Pharmacy (PharmD)');
+
+    // Expect no window, button or details for a card with neither a description nor a page
+    $medicine = $cards->item(0);
+    expect($medicine?->querySelector('dialog'))->toBeNull()
+        ->and($medicine?->querySelector('button'))->toBeNull()
+        ->and($medicine?->querySelector('[data-fl-details]'))->toBeNull();
+
+    // Expect every id on the page to be unique
+    $ids = [];
+    foreach ($document->querySelectorAll('[id]') as $element) {
+        $ids[] = $element->getAttribute('id');
+    }
+
+    expect($ids)->toBe(array_values(array_unique($ids)));
+});
+
+it('leaves out a filter with a single choice, and Reset with no filter left', function (): void {
+    // Every program in one college, one format and no options
+    serveEntries(['t1' => tableEntry('t1', [
+        ['Program Name', 'College', 'Format'],
+        ['Nursing', 'College of Nursing', 'Online'],
+        ['Nursing (RN to BSN)', 'college of nursing', 'Online'],
+    ])]);
+    $document = cardsDocument(renderCards(['column_roles' => ['college' => 'group', 'format' => 'filter']]));
+
+    // Expect the search box alone, no Reset, and the empty state offering Clear search
+    expect($document->querySelectorAll('[data-fl-group]')->length)->toBe(0)
+        ->and($document->querySelector('form [data-fl-search]'))->not->toBeNull()
+        ->and($document->querySelector('form button[type="reset"]'))->toBeNull()
+        ->and(texts($document, '[data-fl-empty] button'))->toBe(['Clear search']);
+});
+
+it('shows a filter with more choices than the checkbox limit as a dropdown', function (): void {
+    // A checkbox limit of one
+    config(['filtered-list.checkbox_max_choices' => 1]);
+    $document = cardsDocument(renderCards());
+
+    // Expect the format filter as a labelled dropdown
+    expect($document->querySelector('[data-fl-group="1"] select'))->not->toBeNull()
+        ->and(texts($document, '[data-fl-group="1"] option'))->toBe(['All', 'On campus', 'Online'])
+        ->and($document->querySelector('[data-fl-group="2"] input[type="checkbox"]'))->not->toBeNull();
+});
+
+it('leaves out the form when filters are turned off or there is one item', function (): void {
+    // Expect no form with filters off
+    expect(renderCards(['show_filters' => false]))->not->toContain('data-fl-filters');
+
+    // One named row, and the default noun
+    serveEntries(['t1' => tableEntry('t1', [['Name'], ['Nursing']])]);
+    $html = renderCards(['column_roles' => [], 'item_singular' => '', 'item_plural' => '']);
+    expect($html)->not->toContain('data-fl-filters')
+        ->and(texts(cardsDocument($html), '[data-fl-status]'))->toBe(['1 item']);
+});
+
+it('reads the table on every request, so a changed cell shows on the next render', function (): void {
+    // Render, then change a cell of the table entry
+    $entry = tableEntry('t1', sampleRows());
+    serveEntries(['t1' => $entry]);
+    expect(renderCards())->toContain('Become a nurse.');
+    $rows = sampleRows();
+    $rows[2][7] = 'Become a registered nurse.';
+    $entry->set('table_data', array_map(static fn (array $cells): array => ['cells' => $cells], $rows));
+
+    // Expect the new cell
+    expect(renderCards())->toContain('Become a registered nurse.')->not->toContain('Become a nurse.');
+});
+
+it('renders cell markup as text', function (): void {
+    // A name written as escaped markup, which the parser decodes, and a description holding a live tag
+    $rows = sampleRows();
+    $rows[1][0] = '&lt;script&gt;alert(1)&lt;/script&gt;';
+    $rows[2][7] = '<img src=x onerror=alert(2)>Become a nurse.';
+    /** @var list<list<string>> $rows */
+    serveEntries(['t1' => tableEntry('t1', $rows)]);
+    $html = renderCards();
+
+    // Expect the decoded markup escaped, and the live tag gone
+    expect($html)->toContain('&lt;script&gt;alert(1)&lt;/script&gt;')
+        ->not->toContain('<script>')
+        ->not->toContain('<img')
+        ->and(cardsDocument($html)->querySelectorAll('script, img')->length)->toBe(0);
+});
+
+it('shows a person who can use the Control Panel why the block cannot render, and visitors nothing', function (array $values, string $notice): void {
+    // No usable table for the block
+    serveEntries([
+        't1' => tableEntry('t1', sampleRows()),
+        'outside' => tableEntry('outside', sampleRows(), 'pages'),
+        'no-name' => tableEntry('no-name', [['Location'], ['Little Rock']]),
+    ]);
+
+    // Expect nothing for a visitor and for a signed-in user without the Control Panel
+    expect(trim(renderCards($values)))->toBe('');
+    signIn(false);
+    expect(trim(renderCards($values)))->toBe('');
+
+    // Expect the notice for a Control Panel user, and no block
+    signIn(true);
+    $document = cardsDocument(renderCards($values));
+    expect(texts($document, '[data-filtered-list-notice]'))->toBe([$notice])
+        ->and($document->querySelector('[role="note"]'))->not->toBeNull()
+        ->and($document->querySelector('section, [data-filtered-list]'))->toBeNull();
+})->with([
+    'no table chosen' => [['table' => []], 'Choose a table in the Filtered List block.'],
+    'a deleted table' => [['table' => ['gone']], 'The Filtered List block’s table was not found. It may have been deleted.'],
+    'an entry outside the tables collection' => [['table' => ['outside']], 'The Filtered List block’s table was not found. It may have been deleted.'],
+    'no name column' => [['table' => ['no-name'], 'column_roles' => []], 'The Filtered List block’s table has no name column. Choose the column that holds the names under Column Roles.'],
+    'no heading' => [['block_heading' => ''], 'The Filtered List block needs a heading.'],
+]);
+
+it('finds the table from an id, a list of ids or the entry itself', function (mixed $table): void {
+    // Render with the table in each shape a context gives it
+    $value = $table === 'entry' ? tableEntry('t1', sampleRows()) : $table;
+
+    // Expect the cards
+    expect(texts(cardsDocument(renderCards(['table' => $value])), '[data-fl-status]'))->toBe(['3 programs']);
+})->with([
+    'an id' => ['t1'],
+    'a list of ids' => [['t1']],
+    'the entry' => ['entry'],
+]);
+
+// cspell:ignore programname eveningclasses parttime pageurl
