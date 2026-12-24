@@ -565,5 +565,29 @@ it('builds the search text from the name, group, subgroup, keywords, values and 
     expect($result['items'][0]->searchText())->toBe('nursing (bsn) nursing undergrad rn nurse bachelor day online');
 });
 
+it('works out a role from the values of a column whose header names none', function (): void {
+    // Columns with unknown headers: repeating short values, yes/no values, and a short row
+    $result = new ItemParser()->parse(tableRows([
+        ['Name', 'Zone', 'Parking'],
+        ['A', 'North', 'yes'],
+        ['B', 'North', 'no'],
+        ['C', 'South'],
+    ]));
+
+    // Expect a filter, and an option whose missing cell counts as empty
+    expect(columnRoles($result))->toBe(['name' => 'name', 'zone' => 'filter', 'parking' => 'option']);
+});
+
+it('reads the cells after an empty one', function (): void {
+    // A row whose middle cell is empty
+    $result = new ItemParser()->parse(tableRows([
+        ['Name', 'Notes', 'Campus'],
+        ['A', '', 'North'],
+    ]));
+
+    // Expect the later cell read
+    expect($result['items'][0]->valuesFor('campus'))->toBe(['North']);
+});
+
 // The normalized header keys: column names with case, spaces and punctuation removed.
 // cspell:ignore programname degreetype programlevel programtype oncampus inperson campuslocation programpageurl programpage programurl searchkeywords pageurl typelevel nosuchcolumn

@@ -39,3 +39,12 @@ it('lists every role, and the roles one column at most can hold', function (): v
     expect(Column::roles())->toBe(['name', 'subtitle', 'group', 'subgroup', 'filter', 'fact', 'option', 'description', 'url', 'keywords', 'hidden'])
         ->and(Column::singleRoles())->toBe(['name', 'subtitle', 'group', 'subgroup', 'description', 'url', 'keywords']);
 });
+
+it('leaves every optional field empty by default', function (): void {
+    // An item with a name alone
+    $item = new Item(name: 'A');
+
+    // Expect every other field empty
+    expect([$item->subtitle, $item->group, $item->subgroup, $item->description, $item->url, $item->keywords])->toBe(['', '', '', '', '', ''])
+        ->and([$item->values, $item->options])->toBe([[], []]);
+});

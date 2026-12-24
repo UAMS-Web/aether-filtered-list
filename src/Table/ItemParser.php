@@ -152,6 +152,8 @@ final readonly class ItemParser
      */
     public static function normalizeHeader(string $header): string
     {
+        // preg_replace() returns null only on a pattern error, and this pattern is fixed, so the cast is for the type alone
+        // @pest-mutate-ignore: RemoveStringCast
         return (string) preg_replace('/[^a-z0-9]/', '', mb_strtolower(self::plain($header)));
     }
 
@@ -366,9 +368,13 @@ final readonly class ItemParser
      */
     private static function plain(string $value): string
     {
+        // preg_replace() returns null only on a pattern error, and this pattern is fixed, so the cast is for the type alone
+        // @pest-mutate-ignore: RemoveStringCast
         $stripped = (string) preg_replace('/<!--.*?-->|<\/?[a-z][a-z0-9-]*(?:\s[^<>]*)?\/?>/is', '', $value);
         $text = html_entity_decode($stripped, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
+        // preg_replace() returns null only on a pattern error, and this pattern is fixed, so the cast is for the type alone
+        // @pest-mutate-ignore: RemoveStringCast
         return trim((string) preg_replace('/\s+/u', ' ', $text));
     }
 
@@ -385,6 +391,8 @@ final readonly class ItemParser
      */
     private static function split(string $value): array
     {
+        // preg_split() returns false only on a pattern error, and this pattern is fixed, so the cast is for the type alone
+        // @pest-mutate-ignore: RemoveArrayCast
         $parts = (array) preg_split('/(?<!\d)\d{1,3}(?:,\d{3})+(?!\d)(*SKIP)(*FAIL)|\s*[,;]\s*/', $value);
 
         return array_values(array_unique(array_filter($parts, static fn (mixed $part): bool => is_string($part) && $part !== '')));
