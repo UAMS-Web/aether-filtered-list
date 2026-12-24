@@ -59,3 +59,26 @@ export function statusText(strings, shown, total) {
 
     return sentence.replace(':shown', String(shown)).replace(':total', String(total));
 }
+
+/**
+ * Compares two cells' text for the table's sort: numbers inside the text by value ("Item 2"
+ * before "Item 10") and letters without regard to case or accents.
+ */
+const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
+/**
+ * The order to put rows in when sorting by one column: a stable sort, so rows whose cells compare
+ * equal keep their current order.
+ *
+ * @param {string[]} texts Each row's text in the column, in the rows' current order.
+ * @param {boolean} ascending Whether to sort from A to Z and low to high.
+ * @returns {number[]} The rows' current positions, in their new order.
+ */
+export function sortOrder(texts, ascending) {
+    const direction = ascending ? 1 : -1;
+
+    return texts
+        .map((text, position) => ({ text: text.trim(), position }))
+        .sort((a, b) => direction * collator.compare(a.text, b.text) || a.position - b.position)
+        .map((row) => row.position);
+}

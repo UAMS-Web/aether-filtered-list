@@ -1,15 +1,17 @@
 /**
- * The Filtered List block's script: search, filters and details windows for every block on the
- * page, each block on its own.
+ * The Filtered List block's script: search, filters, details windows and the table's sort for
+ * every block on the page, each block on its own.
  *
- * The block's markup works without it: every card shows its description and page link, and the
- * filter form stays hidden. This script shows the form, filters the cards by their `data-search`
- * and `data-fl-g-<group>` attributes, announces the count in the block's status line, and turns
- * each card's name into a button that opens its details window. Hidden cards carry `hidden`, so
- * they leave the tab order, and filtering never moves focus.
+ * The block's markup works without it: every item shows, with its description and page link, and
+ * the filter form stays hidden. This script shows the form, filters the items (cards, list rows or
+ * table rows, all carrying `data-fl-card`) by their `data-search` and `data-fl-g-<group>`
+ * attributes, announces the count in the block's status line, turns each name with details into a
+ * button that opens its details window, and puts a sort button in each of a table's column
+ * headers. Hidden items carry `hidden`, so they leave the tab order, and filtering never moves
+ * focus.
  */
 import '../../css/frontend/filtered-list.css';
-import { normalizeQuery, statusText, visibility } from './filter.js';
+import { normalizeQuery, sortOrder, statusText, visibility } from './filter.js';
 
 /**
  * How long the search waits after the last key before it filters, in milliseconds.
@@ -33,7 +35,7 @@ export function initAll(root = document) {
 }
 
 /**
- * Turn on one block: its details windows, then its search and filters.
+ * Turn on one block: its details windows, then its search and filters, then a table's sort.
  *
  * @param {HTMLElement} block The block's `[data-filtered-list]` element.
  */
@@ -45,6 +47,67 @@ export function init(block) {
     }
 
     initFilters(block);
+
+    const table = block.querySelector('[data-fl-table]');
+
+    if (table) {
+        initSort(table);
+    }
+}
+
+/**
+ * The sort icons: both arrows while a column is unsorted, then the arrow for its order. The
+ * stylesheet shows one at a time from the header's `aria-sort`, which is what a screen reader
+ * announces; the icons only show it.
+ */
+const SORT_ICONS = [
+    ['none', 'M8 9l4-4 4 4M16 15l-4 4-4-4'],
+    ['ascending', 'M8 14l4-4 4 4'],
+    ['descending', 'M16 10l-4 4-4-4'],
+];
+
+/**
+ * Put a sort button in each of the table's column headers. A click sorts the rows by that column,
+ * A to Z first and then the other way, and sets `aria-sort` on its header alone. Without the script
+ * the headers stay plain text.
+ *
+ * @param {HTMLTableElement} table The table.
+ */
+function initSort(table) {
+    // cspell:ignore uamsweb
+    const body = table.tBodies[0];
+    const headers = [...table.querySelectorAll('thead [data-fl-sort]')];
+
+    for (const header of headers) {
+        const column = Number.parseInt(header.dataset.flSort ?? '', 10);
+        const button = table.ownerDocument.createElement('button');
+        button.type = 'button';
+        button.className = 'uamsweb-filtered-list__sort';
+        button.append(...header.childNodes);
+
+        for (const [name, path] of SORT_ICONS) {
+            button.insertAdjacentHTML('beforeend', `<svg class="uamsweb-filtered-list__sort-icon uamsweb-filtered-list__sort-icon--${name}" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`);
+        }
+
+        header.append(button);
+
+        button.addEventListener('click', () => {
+            // Sort A to Z unless this column is already sorted that way
+            const ascending = header.getAttribute('aria-sort') !== 'ascending';
+            const rows = [...body.rows];
+            const order = sortOrder(rows.map((row) => row.cells[column]?.textContent ?? ''), ascending);
+
+            for (const position of order) {
+                body.append(rows[position]);
+            }
+
+            for (const other of headers) {
+                other.removeAttribute('aria-sort');
+            }
+
+            header.setAttribute('aria-sort', ascending ? 'ascending' : 'descending');
+        });
+    }
 }
 
 /**

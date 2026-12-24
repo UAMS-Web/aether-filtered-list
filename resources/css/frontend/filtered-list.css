@@ -275,6 +275,163 @@
     text-decoration: underline;
 }
 
+/* The compact list: a row per item */
+.uamsweb-filtered-list .uamsweb-filtered-list__list--rows {
+    display: block;
+}
+
+.uamsweb-filtered-list__row {
+    margin: 0;
+    padding: 0.875rem 1rem 0.875rem 1.25rem;
+    border-bottom: 1px solid var(--uamsweb-filtered-list-rule);
+    border-left: 4px solid var(--uamsweb-filtered-list-accent);
+    background-color: var(--uamsweb-filtered-list-surface);
+}
+
+.uamsweb-filtered-list__list--rows .uamsweb-filtered-list__row:first-child {
+    border-top: 1px solid var(--uamsweb-filtered-list-rule);
+}
+
+.uamsweb-filtered-list__row .uamsweb-filtered-list__name {
+    margin: 0;
+    font-size: 1.125rem;
+}
+
+.uamsweb-filtered-list__summary {
+    margin: 0.25rem 0 0;
+    color: var(--uamsweb-filtered-list-muted);
+}
+
+.uamsweb-filtered-list__row .uamsweb-filtered-list__details {
+    margin-top: 0.75rem;
+}
+
+/* The sortable table. It stacks by the width it has, not the window's: a page's content column is
+   often narrower than the screen */
+.uamsweb-filtered-list__table-wrap {
+    container-type: inline-size;
+}
+
+.uamsweb-filtered-list__table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: var(--uamsweb-filtered-list-surface);
+}
+
+.uamsweb-filtered-list__table th,
+.uamsweb-filtered-list__table td {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--uamsweb-filtered-list-rule);
+    text-align: start;
+    vertical-align: top;
+}
+
+.uamsweb-filtered-list__table thead th {
+    border-bottom: 2px solid var(--uamsweb-filtered-list-border);
+    background-color: #f0eeef;
+}
+
+/* Once the script puts a button in a header, the button takes the header's padding */
+.uamsweb-filtered-list__table thead th:has(.uamsweb-filtered-list__sort) {
+    padding: 0;
+}
+
+.uamsweb-filtered-list__table tbody th {
+    font-weight: 700;
+}
+
+.uamsweb-filtered-list__table tbody th a {
+    color: var(--uamsweb-filtered-list-accent);
+}
+
+.uamsweb-filtered-list__sort {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.75rem;
+    border: 0;
+    background: none;
+    color: var(--uamsweb-filtered-list-text);
+    font: inherit;
+    font-weight: 700;
+    text-align: start;
+    cursor: pointer;
+}
+
+.uamsweb-filtered-list__sort:hover {
+    text-decoration: underline;
+}
+
+.uamsweb-filtered-list__sort-icon {
+    flex: none;
+    color: var(--uamsweb-filtered-list-muted);
+}
+
+/* One icon shows at a time: both arrows unsorted, then the arrow for the order */
+.uamsweb-filtered-list__sort-icon--ascending,
+.uamsweb-filtered-list__sort-icon--descending,
+.uamsweb-filtered-list__table th[aria-sort] .uamsweb-filtered-list__sort-icon--none {
+    display: none;
+}
+
+.uamsweb-filtered-list__table th[aria-sort="ascending"] .uamsweb-filtered-list__sort-icon--ascending,
+.uamsweb-filtered-list__table th[aria-sort="descending"] .uamsweb-filtered-list__sort-icon--descending {
+    display: block;
+    color: var(--uamsweb-filtered-list-accent);
+}
+
+/* Below 48em of block width each row stacks, its cells labeled by their column. Every cell carries
+   its column's label, so the header row and its sort buttons go: a button that takes focus where
+   nobody can see it would be worse */
+@container (max-width: 48em) {
+    .uamsweb-filtered-list__table thead {
+        display: none;
+    }
+
+    .uamsweb-filtered-list__table,
+    .uamsweb-filtered-list__table tbody,
+    .uamsweb-filtered-list__table tr,
+    .uamsweb-filtered-list__table th,
+    .uamsweb-filtered-list__table td {
+        display: block;
+    }
+
+    .uamsweb-filtered-list__table tbody tr {
+        margin-bottom: 1rem;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--uamsweb-filtered-list-rule);
+        border-top: 4px solid var(--uamsweb-filtered-list-accent);
+    }
+
+    .uamsweb-filtered-list__table tbody th,
+    .uamsweb-filtered-list__table tbody td {
+        padding: 0.25rem 0;
+        border: 0;
+    }
+
+    .uamsweb-filtered-list__table tbody td::before {
+        content: attr(data-label) ": ";
+        color: var(--uamsweb-filtered-list-muted);
+        font-weight: 700;
+    }
+
+    .uamsweb-filtered-list__table tbody td:empty {
+        display: none;
+    }
+
+    /* A printed page is often this narrow: rows the filters hid print stacked too */
+    @media print {
+        .uamsweb-filtered-list .uamsweb-filtered-list__table tr[hidden] {
+            display: block !important;
+        }
+    }
+}
+
 /* The details window */
 .uamsweb-filtered-list__dialog {
     box-sizing: border-box;
@@ -357,9 +514,17 @@
     .uamsweb-filtered-list__open {
         color: LinkText;
     }
+
+    .uamsweb-filtered-list__row {
+        border-left-color: CanvasText;
+    }
+
+    .uamsweb-filtered-list__table th[aria-sort] .uamsweb-filtered-list__sort-icon {
+        color: CanvasText;
+    }
 }
 
-/* Print: every card, with its description and link, and no form or buttons */
+/* Print: every item, with its description and link, and no form or buttons */
 @media print {
     .uamsweb-filtered-list__filters,
     .uamsweb-filtered-list__status,
@@ -371,6 +536,14 @@
 
     .uamsweb-filtered-list .uamsweb-filtered-list__card[hidden] {
         display: flex !important;
+    }
+
+    .uamsweb-filtered-list .uamsweb-filtered-list__row[hidden] {
+        display: block !important;
+    }
+
+    .uamsweb-filtered-list .uamsweb-filtered-list__table tr[hidden] {
+        display: table-row !important;
     }
 
     .uamsweb-filtered-list .uamsweb-filtered-list__details[hidden] {
