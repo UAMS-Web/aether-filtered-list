@@ -65,3 +65,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Linux only, which leaves both guards untested where they matter. Windows and macOS legs: no failure that only macOS shows is on record.
 
 **Companion.** `UAMS-Web/statamic-addon-template#201`.
+
+## 2026-12-23: Started `aether-filtered-list` from the add-on template (UAMS-Web/aether-filtered-list#1)
+
+**Decision.** This repository is the home of the Filtered List page builder block. It started from `UAMS-Web/statamic-addon-template` at `1c96701`, with no `LICENSE` yet, under the package `uams-web/aether-filtered-list` and the namespace `UAMSWeb\Aether\FilteredList`. The template's two entries above stay, as the template README allows.
+
+**Why.** The lifecycle skill starts every add-on from the template, so its tooling, guards and synced files match the other add-ons from the first commit. The feature work is filed as this repository's own tickets, which wait on this setup.
+
+**Rejected.** None at setup: the add-on's scope was set when the repository and its tickets were filed.
+
+**Companion.** `UAMS-Web/aether-filtered-list#1`.

@@ -1,12 +1,15 @@
 {
-    "name": "uams-web/statamic-addon-template",
-    "description": "Starting point for UAMS Statamic add-ons. Replace this description when you start an add-on from it.",
+    "name": "uams-web/aether-filtered-list",
+    "description": "A page builder block that shows a table as a searchable, filterable list of cards in UAMS branding.",
     "keywords": [
         "statamic",
-        "statamic-addon"
+        "statamic-addon",
+        "page-builder",
+        "filter",
+        "table"
     ],
     "type": "statamic-addon",
-    "homepage": "https://github.com/UAMS-Web/statamic-addon-template",
+    "homepage": "https://github.com/UAMS-Web/aether-filtered-list",
     "authors": [
         {
             "name": "UAMS Web Services"
@@ -17,27 +20,27 @@
         }
     ],
     "support": {
-        "issues": "https://github.com/UAMS-Web/statamic-addon-template/issues",
-        "source": "https://github.com/UAMS-Web/statamic-addon-template"
+        "issues": "https://github.com/UAMS-Web/aether-filtered-list/issues",
+        "source": "https://github.com/UAMS-Web/aether-filtered-list"
     },
     "autoload": {
         "psr-4": {
-            "UAMSWeb\\AddonTemplate\\": "src/"
+            "UAMSWeb\\Aether\\FilteredList\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "UAMSWeb\\AddonTemplate\\Tests\\": "tests/"
+            "UAMSWeb\\Aether\\FilteredList\\Tests\\": "tests/"
         }
     },
     "extra": {
         "statamic": {
-            "name": "Statamic Addon Template",
-            "description": "Replace this description when you start an add-on from the template."
+            "name": "Aether Filtered List",
+            "description": "Show a table as a searchable, filterable list of cards."
         },
         "laravel": {
             "providers": [
-                "UAMSWeb\\AddonTemplate\\ServiceProvider"
+                "UAMSWeb\\Aether\\FilteredList\\ServiceProvider"
             ]
         },
         "composer-exit-on-patch-failure": true
