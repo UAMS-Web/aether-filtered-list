@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Filtered List accessibility check</title>
+</head>
+<body>
+<main>
+<section
+	
+	
+	
+	class="uams-module alignfull bg-white filtered-list filtered-list-wide"
+	 id="module-abc"
+	 aria-labelledby="module-abc-title"
+>
+	<div 
+	class="container-fluid"
+	
+	
+	
+>
+	<div 
+		class="row"
+		
+		
+		
+	>
+		<div class="col-12">
+		
+			<h2 
+				class="module-title"
+				 id="module-abc-title"
+			><span 
+				class="title"
+				
+				
+				
+			>Degree&nbsp;Programs</span></h2>
+		
+		
+	</div>
+
+
+				<div class="col-12">
+					<div class="uamsweb-filtered-list" id="filtered-list-1" data-filtered-list data-strings="{&quot;showing&quot;:&quot;Showing :shown of :total programs&quot;,&quot;all&quot;:&quot;Showing all :total programs&quot;}">
+            <form class="uamsweb-filtered-list__filters uamsweb-filtered-list__filters--content" role="search" aria-label="Filter Degree Programs" data-fl-filters hidden>
+            <div class="uamsweb-filtered-list__field uamsweb-filtered-list__field--search">
+                <label for="filtered-list-1-search">Search programs</label>
+                <input type="search" id="filtered-list-1-search" name="search" autocomplete="off" spellcheck="false" data-fl-search>
+            </div>
+
+                                                <div class="uamsweb-filtered-list__field" data-fl-group="0">
+                        <label for="filtered-list-1-group">College</label>
+                        <select id="filtered-list-1-group" name="group">
+                            <option value="">All</option>
+                                                            <option value="0">College of Medicine</option>
+                                                            <option value="1">College of Nursing</option>
+                                                            <option value="2">College of Pharmacy</option>
+                                                    </select>
+                    </div>
+                                                                <fieldset class="uamsweb-filtered-list__group" data-fl-group="1">
+                        <legend>Format</legend>
+                                                    <div class="uamsweb-filtered-list__check">
+                                <input type="checkbox" id="filtered-list-1-f-format-0" name="f-format" value="0">
+                                <label for="filtered-list-1-f-format-0">On campus</label>
+                            </div>
+                                                    <div class="uamsweb-filtered-list__check">
+                                <input type="checkbox" id="filtered-list-1-f-format-1" name="f-format" value="1">
+                                <label for="filtered-list-1-f-format-1">Online</label>
+                            </div>
+                                            </fieldset>
+                                                                <fieldset class="uamsweb-filtered-list__group" data-fl-group="2">
+                        <legend>Options</legend>
+                                                    <div class="uamsweb-filtered-list__check">
+                                <input type="checkbox" id="filtered-list-1-options-0" name="options" value="0">
+                                <label for="filtered-list-1-options-0">Evening Classes</label>
+                            </div>
+                                                    <div class="uamsweb-filtered-list__check">
+                                <input type="checkbox" id="filtered-list-1-options-1" name="options" value="1">
+                                <label for="filtered-list-1-options-1">Part Time</label>
+                            </div>
+                                            </fieldset>
+                            
+                            <div class="uamsweb-filtered-list__actions">
+                    <button type="reset" class="uamsweb-filtered-list__reset">Reset filters</button>
+                </div>
+                    </form>
+    
+    <p class="uamsweb-filtered-list__status" role="status" data-fl-status>3 programs</p>
+
+    <ul class="uamsweb-filtered-list__list" data-fl-list>
+                                <li class="uamsweb-filtered-list__card" data-fl-card  data-search="medicine (md) college of medicine on campus 4 years"  data-fl-g-0="0"  data-fl-g-1="0"  data-fl-g-2="" >
+                <h3 class="uamsweb-filtered-list__name">
+                                            <span data-fl-name>Medicine (MD)</span>
+                                    </h3>
+
+                                    <p class="uamsweb-filtered-list__item-group">
+                        College of Medicine
+                                            </p>
+                
+                                    <dl class="uamsweb-filtered-list__facts">
+                                                    <div class="uamsweb-filtered-list__fact">
+                                <dt>Format</dt>
+                                <dd>On campus</dd>
+                            </div>
+                                                    <div class="uamsweb-filtered-list__fact">
+                                <dt>Length</dt>
+                                <dd>4 years</dd>
+                            </div>
+                                            </dl>
+                
+                            </li>
+                                <li class="uamsweb-filtered-list__card" data-fl-card  data-search="nursing (bsn) college of nursing on campus online 4 years evening classes part time"  data-fl-g-0="1"  data-fl-g-1="0 1"  data-fl-g-2="0 1" >
+                <h3 class="uamsweb-filtered-list__name">
+                                            <button type="button" class="uamsweb-filtered-list__open" aria-haspopup="dialog" aria-controls="filtered-list-1-dialog-2" data-fl-open hidden>Nursing (BSN)</button>
+                        <span data-fl-name>Nursing (BSN)</span>
+                                    </h3>
+
+                                    <p class="uamsweb-filtered-list__item-group">
+                        College of Nursing
+                                            </p>
+                
+                                    <dl class="uamsweb-filtered-list__facts">
+                                                    <div class="uamsweb-filtered-list__fact">
+                                <dt>Format</dt>
+                                <dd>On campus, Online</dd>
+                            </div>
+                                                    <div class="uamsweb-filtered-list__fact">
+                                <dt>Length</dt>
+                                <dd>4 years</dd>
+                            </div>
+                                                    <div class="uamsweb-filtered-list__fact">
+                                <dt>Options</dt>
+                                <dd>Evening Classes, Part Time</dd>
+                            </div>
+                                            </dl>
+                
+                                    <div class="uamsweb-filtered-list__details" data-fl-details>
+                        <p class="uamsweb-filtered-list__description">Become a nurse.</p>
+    <p class="uamsweb-filtered-list__cta-wrap"><a class="uamsweb-filtered-list__cta" href="/nursing">Visit the page for Nursing (BSN)</a></p>
+                    </div>
+
+                    <dialog class="uamsweb-filtered-list__dialog" id="filtered-list-1-dialog-2" aria-labelledby="filtered-list-1-dialog-2-title" data-fl-dialog>
+                        <div class="uamsweb-filtered-list__dialog-inner">
+                            <button type="button" class="uamsweb-filtered-list__close" data-fl-close>
+                                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                                <span class="sr-only">Close</span>
+                            </button>
+                            <h2 class="uamsweb-filtered-list__dialog-title" id="filtered-list-1-dialog-2-title">Nursing (BSN)</h2>
+                            <p class="uamsweb-filtered-list__description">Become a nurse.</p>
+    <p class="uamsweb-filtered-list__cta-wrap"><a class="uamsweb-filtered-list__cta" href="/nursing">Visit the page for Nursing (BSN)</a></p>
+                        </div>
+                    </dialog>
+                            </li>
+                                <li class="uamsweb-filtered-list__card" data-fl-card  data-search="pharmacy (pharmd) college of pharmacy on campus 4 years part time"  data-fl-g-0="2"  data-fl-g-1="0"  data-fl-g-2="1" >
+                <h3 class="uamsweb-filtered-list__name">
+                                            <button type="button" class="uamsweb-filtered-list__open" aria-haspopup="dialog" aria-controls="filtered-list-1-dialog-3" data-fl-open hidden>Pharmacy (PharmD)</button>
+                        <span data-fl-name>Pharmacy (PharmD)</span>
+                                    </h3>
+
+                                    <p class="uamsweb-filtered-list__item-group">
+                        College of Pharmacy
+                                            </p>
+                
+                                    <dl class="uamsweb-filtered-list__facts">
+                                                    <div class="uamsweb-filtered-list__fact">
+                                <dt>Format</dt>
+                                <dd>On campus</dd>
+                            </div>
+                                                    <div class="uamsweb-filtered-list__fact">
+                                <dt>Length</dt>
+                                <dd>4 years</dd>
+                            </div>
+                                                    <div class="uamsweb-filtered-list__fact">
+                                <dt>Options</dt>
+                                <dd>Part Time</dd>
+                            </div>
+                                            </dl>
+                
+                                    <div class="uamsweb-filtered-list__details" data-fl-details>
+                        <p class="uamsweb-filtered-list__description">Prepare to practice pharmacy.</p>
+    <p class="uamsweb-filtered-list__cta-wrap"><a class="uamsweb-filtered-list__cta" href="https://example.edu/pharmacy">Visit the page for Pharmacy (PharmD)</a></p>
+                    </div>
+
+                    <dialog class="uamsweb-filtered-list__dialog" id="filtered-list-1-dialog-3" aria-labelledby="filtered-list-1-dialog-3-title" data-fl-dialog>
+                        <div class="uamsweb-filtered-list__dialog-inner">
+                            <button type="button" class="uamsweb-filtered-list__close" data-fl-close>
+                                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                                <span class="sr-only">Close</span>
+                            </button>
+                            <h2 class="uamsweb-filtered-list__dialog-title" id="filtered-list-1-dialog-3-title">Pharmacy (PharmD)</h2>
+                            <p class="uamsweb-filtered-list__description">Prepare to practice pharmacy.</p>
+    <p class="uamsweb-filtered-list__cta-wrap"><a class="uamsweb-filtered-list__cta" href="https://example.edu/pharmacy">Visit the page for Pharmacy (PharmD)</a></p>
+                        </div>
+                    </dialog>
+                            </li>
+            </ul>
+
+    <div class="uamsweb-filtered-list__empty" data-fl-empty hidden>
+                    <p>No programs match your search and filters.</p>
+            <button type="button" class="uamsweb-filtered-list__reset" data-fl-reset>Reset filters</button>
+            </div>
+</div>
+
+				</div>
+	</div>
+</div>
+</section>
+<section
+	
+	
+	
+	class="uams-module alignfull bg-white filtered-list filtered-list-wide"
+	 id="module-def"
+	 aria-labelledby="module-def-title"
+>
+	<div 
+	class="container-fluid"
+	
+	
+	
+>
+	<div 
+		class="row"
+		
+		
+		
+	>
+		<div class="col-12">
+		
+			<h2 
+				class="module-title"
+				 id="module-def-title"
+			><span 
+				class="title"
+				
+				
+				
+			>Programs by&nbsp;College</span></h2>
+		
+		
+	</div>
+
+
+				<div class="col-12">
+					<div class="uamsweb-filtered-list" id="filtered-list-2" data-filtered-list data-strings="{&quot;showing&quot;:&quot;Showing :shown of :total programs&quot;,&quot;all&quot;:&quot;Showing all :total programs&quot;}">
+            <form class="uamsweb-filtered-list__filters uamsweb-filtered-list__filters--content" role="search" aria-label="Filter Programs by College" data-fl-filters hidden>
+            <div class="uamsweb-filtered-list__field uamsweb-filtered-list__field--search">
+                <label for="filtered-list-2-search">Search programs</label>
+                <input type="search" id="filtered-list-2-search" name="search" autocomplete="off" spellcheck="false" data-fl-search>
+            </div>
+
+                                                <div class="uamsweb-filtered-list__field" data-fl-group="0">
+                        <label for="filtered-list-2-group">College</label>
+                        <select id="filtered-list-2-group" name="group">
+                            <option value="">All</option>
+                                                            <option value="0">College of Medicine</option>
+                                                            <option value="1">College of Nursing</option>
+                                                            <option value="2">College of Pharmacy</option>
+                                                    </select>
+                    </div>
+                                                                <div class="uamsweb-filtered-list__field" data-fl-group="1">
+                        <label for="filtered-list-2-f-format">Format</label>
+                        <select id="filtered-list-2-f-format" name="f-format">
+                            <option value="">All</option>
+                                                            <option value="0">On campus</option>
+                                                            <option value="1">Online</option>
+                                                    </select>
+                    </div>
+                                                                <fieldset class="uamsweb-filtered-list__group" data-fl-group="2">
+                        <legend>Options</legend>
+                                                    <div class="uamsweb-filtered-list__check">
+                                <input type="checkbox" id="filtered-list-2-options-0" name="options" value="0">
+                                <label for="filtered-list-2-options-0">Evening Classes</label>
+                            </div>
+                                                    <div class="uamsweb-filtered-list__check">
+                                <input type="checkbox" id="filtered-list-2-options-1" name="options" value="1">
+                                <label for="filtered-list-2-options-1">Part Time</label>
+                            </div>
+                                            </fieldset>
+                            
+                            <div class="uamsweb-filtered-list__actions">
+                    <button type="reset" class="uamsweb-filtered-list__reset">Reset filters</button>
+                </div>
+                    </form>
+    
+    <p class="uamsweb-filtered-list__status" role="status" data-fl-status>3 programs</p>
+
+    <ul class="uamsweb-filtered-list__list" data-fl-list>
+                                <li class="uamsweb-filtered-list__card" data-fl-card  data-search="medicine (md) college of medicine on campus 4 years"  data-fl-g-0="0"  data-fl-g-1="0"  data-fl-g-2="" >
+                <h3 class="uamsweb-filtered-list__name">
+                                            <span data-fl-name>Medicine (MD)</span>
+                                    </h3>
+
+                                    <p class="uamsweb-filtered-list__item-group">
+                        College of Medicine
+                                            </p>
+                
+                                    <dl class="uamsweb-filtered-list__facts">
+                                                    <div class="uamsweb-filtered-list__fact">
+                                <dt>Format</dt>
+                                <dd>On campus</dd>
+                            </div>
+                                                    <div class="uamsweb-filtered-list__fact">
+                                <dt>Length</dt>
+                                <dd>4 years</dd>
+                            </div>
+                                            </dl>
+                
+                            </li>
+                                <li class="uamsweb-filtered-list__card" data-fl-card  data-search="nursing (bsn) college of nursing on campus online 4 years evening classes part time"  data-fl-g-0="1"  data-fl-g-1="0 1"  data-fl-g-2="0 1" >
+                <h3 class="uamsweb-filtered-list__name">
+                                            <button type="button" class="uamsweb-filtered-list__open" aria-haspopup="dialog" aria-controls="filtered-list-2-dialog-2" data-fl-open hidden>Nursing (BSN)</button>
+                        <span data-fl-name>Nursing (BSN)</span>
+                                    </h3>
+
+                                    <p class="uamsweb-filtered-list__item-group">
+                        College of Nursing
+                                            </p>
+                
+                                    <dl class="uamsweb-filtered-list__facts">
+                                                    <div class="uamsweb-filtered-list__fact">
+                                <dt>Format</dt>
+                                <dd>On campus, Online</dd>
+                            </div>
+                                                    <div class="uamsweb-filtered-list__fact">
+                                <dt>Length</dt>
+                                <dd>4 years</dd>
+                            </div>
+                                                    <div class="uamsweb-filtered-list__fact">
+                                <dt>Options</dt>
+                                <dd>Evening Classes, Part Time</dd>
+                            </div>
+                                            </dl>
+                
+                                    <div class="uamsweb-filtered-list__details" data-fl-details>
+                        <p class="uamsweb-filtered-list__description">Become a nurse.</p>
+    <p class="uamsweb-filtered-list__cta-wrap"><a class="uamsweb-filtered-list__cta" href="/nursing">Visit the page for Nursing (BSN)</a></p>
+                    </div>
+
+                    <dialog class="uamsweb-filtered-list__dialog" id="filtered-list-2-dialog-2" aria-labelledby="filtered-list-2-dialog-2-title" data-fl-dialog>
+                        <div class="uamsweb-filtered-list__dialog-inner">
+                            <button type="button" class="uamsweb-filtered-list__close" data-fl-close>
+                                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                                <span class="sr-only">Close</span>
+                            </button>
+                            <h2 class="uamsweb-filtered-list__dialog-title" id="filtered-list-2-dialog-2-title">Nursing (BSN)</h2>
+                            <p class="uamsweb-filtered-list__description">Become a nurse.</p>
+    <p class="uamsweb-filtered-list__cta-wrap"><a class="uamsweb-filtered-list__cta" href="/nursing">Visit the page for Nursing (BSN)</a></p>
+                        </div>
+                    </dialog>
+                            </li>
+                                <li class="uamsweb-filtered-list__card" data-fl-card  data-search="pharmacy (pharmd) college of pharmacy on campus 4 years part time"  data-fl-g-0="2"  data-fl-g-1="0"  data-fl-g-2="1" >
+                <h3 class="uamsweb-filtered-list__name">
+                                            <button type="button" class="uamsweb-filtered-list__open" aria-haspopup="dialog" aria-controls="filtered-list-2-dialog-3" data-fl-open hidden>Pharmacy (PharmD)</button>
+                        <span data-fl-name>Pharmacy (PharmD)</span>
+                                    </h3>
+
+                                    <p class="uamsweb-filtered-list__item-group">
+                        College of Pharmacy
+                                            </p>
+                
+                                    <dl class="uamsweb-filtered-list__facts">
+                                                    <div class="uamsweb-filtered-list__fact">
+                                <dt>Format</dt>
+                                <dd>On campus</dd>
+                            </div>
+                                                    <div class="uamsweb-filtered-list__fact">
+                                <dt>Length</dt>
+                                <dd>4 years</dd>
+                            </div>
+                                                    <div class="uamsweb-filtered-list__fact">
+                                <dt>Options</dt>
+                                <dd>Part Time</dd>
+                            </div>
+                                            </dl>
+                
+                                    <div class="uamsweb-filtered-list__details" data-fl-details>
+                        <p class="uamsweb-filtered-list__description">Prepare to practice pharmacy.</p>
+    <p class="uamsweb-filtered-list__cta-wrap"><a class="uamsweb-filtered-list__cta" href="https://example.edu/pharmacy">Visit the page for Pharmacy (PharmD)</a></p>
+                    </div>
+
+                    <dialog class="uamsweb-filtered-list__dialog" id="filtered-list-2-dialog-3" aria-labelledby="filtered-list-2-dialog-3-title" data-fl-dialog>
+                        <div class="uamsweb-filtered-list__dialog-inner">
+                            <button type="button" class="uamsweb-filtered-list__close" data-fl-close>
+                                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                                <span class="sr-only">Close</span>
+                            </button>
+                            <h2 class="uamsweb-filtered-list__dialog-title" id="filtered-list-2-dialog-3-title">Pharmacy (PharmD)</h2>
+                            <p class="uamsweb-filtered-list__description">Prepare to practice pharmacy.</p>
+    <p class="uamsweb-filtered-list__cta-wrap"><a class="uamsweb-filtered-list__cta" href="https://example.edu/pharmacy">Visit the page for Pharmacy (PharmD)</a></p>
+                        </div>
+                    </dialog>
+                            </li>
+            </ul>
+
+    <div class="uamsweb-filtered-list__empty" data-fl-empty hidden>
+                    <p>No programs match your search and filters.</p>
+            <button type="button" class="uamsweb-filtered-list__reset" data-fl-reset>Reset filters</button>
+            </div>
+</div>
+
+				</div>
+	</div>
+</div>
+</section>
+</main>
+</body>
+</html>

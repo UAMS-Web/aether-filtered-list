@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Statamic\Auth\File\User as StatamicUser;
 use Statamic\Facades\User;
+use UAMSWeb\Aether\FilteredList\Tags\FilteredList;
 
 /**
  * The Filtered List block's cards style, rendered through the block's view and the page builder's
@@ -158,7 +159,7 @@ it('renders the filter form: search, the group dropdown, a checkbox group per fi
 
     // Expect the hidden search form, labelled with the plural noun
     expect($form?->getAttribute('role'))->toBe('search')
-        ->and($form?->getAttribute('aria-label'))->toBe('Filter programs')
+        ->and($form?->getAttribute('aria-label'))->toBe('Filter Degree Programs')
         ->and($form?->hasAttribute('hidden'))->toBeTrue()
         ->and(texts($document, 'label[for$="-search"]'))->toBe(['Search programs']);
 
@@ -332,5 +333,30 @@ it('finds the table from an id, a list of ids or the entry itself', function (mi
     'a list of ids' => [['t1']],
     'the entry' => ['entry'],
 ]);
+
+it('matches the page the accessibility check reads', function (): void {
+    // Number the blocks from one, as on a page that holds only these two
+    new ReflectionProperty(FilteredList::class, 'rendered')->setValue(null, 0);
+
+    // Render a block with checkbox filters, then one whose filters are dropdowns
+    $checkboxes = renderCards();
+    config(['filtered-list.checkbox_max_choices' => 1]);
+    $dropdowns = renderCards(['id' => 'def', 'block_heading' => 'Programs by College']);
+
+    // Wrap both in the page the Vitest accessibility check loads
+    $page = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Filtered List accessibility check</title>\n</head>\n<body>\n<main>\n"
+        .trim($checkboxes)."\n".trim($dropdowns)."\n</main>\n</body>\n</html>\n";
+    $path = __DIR__.'/../Fixtures/a11y/cards.html';
+
+    // Rewrite the saved page only when asked to, so a run never changes it unseen
+    if (getenv('A11Y_FIXTURE_WRITE') === '1') {
+        file_put_contents($path, $page);
+    }
+
+    // Expect the saved page to be what the block renders now
+    expect(is_file($path))->toBeTrue('tests/Fixtures/a11y/cards.html is missing: run this test with A11Y_FIXTURE_WRITE=1.')
+        ->and(str_replace("\r\n", "\n", (string) file_get_contents($path)))
+        ->toBe($page, 'tests/Fixtures/a11y/cards.html is stale: run this test with A11Y_FIXTURE_WRITE=1 and commit the result.');
+});
 
 // cspell:ignore programname eveningclasses parttime pageurl

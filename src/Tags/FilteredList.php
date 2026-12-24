@@ -131,6 +131,7 @@ final class FilteredList extends Tags
         $name = self::VIEW;
         $view = view($name, [
             'id' => 'filtered-list-'.++self::$rendered,
+            'heading' => $this->text('block_heading'),
             'cards' => $cards,
             'groups' => $groups,
             'singular' => $singular,

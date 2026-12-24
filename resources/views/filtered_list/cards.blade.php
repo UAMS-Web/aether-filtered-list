@@ -9,12 +9,12 @@
     `data-search` and `data-fl-g-<group>` attributes, hides each card's inline details, and shows the name button
     that opens the card's `<dialog>`.
 
-    Variables: $id, $cards, $groups, $singular, $plural, $showFilters, $filtersWidth, $count, $strings (from
+    Variables: $id, $heading, $cards, $groups, $singular, $plural, $showFilters, $filtersWidth, $count, $strings (from
     UAMSWeb\Aether\FilteredList\Tags\FilteredList).
 --}}
 <div class="uamsweb-filtered-list" id="{{ $id }}" data-filtered-list data-strings="{{ json_encode($strings) }}">
     @if ($showFilters)
-        <form class="uamsweb-filtered-list__filters uamsweb-filtered-list__filters--{{ $filtersWidth }}" role="search" aria-label="Filter {{ $plural }}" data-fl-filters hidden>
+        <form class="uamsweb-filtered-list__filters uamsweb-filtered-list__filters--{{ $filtersWidth }}" role="search" aria-label="Filter {{ $heading }}" data-fl-filters hidden>
             <div class="uamsweb-filtered-list__field uamsweb-filtered-list__field--search">
                 <label for="{{ $id }}-search">Search {{ $plural }}</label>
                 <input type="search" id="{{ $id }}-search" name="search" autocomplete="off" spellcheck="false" data-fl-search>
