@@ -17,7 +17,7 @@ use UAMSWeb\Aether\PageBuilder\BlockRegistry;
  * namespace, the package name without its vendor, serves `resources/fieldsets/`
  * as `aether-filtered-list::<handle>`, and finds the `Fieldtypes` classes by
  * itself. `bootAddon()` also serves the block's view under the name the page
- * builder's templates call, offers the block's front-end script for publishing,
+ * builder's templates call, offers the block's script and stylesheet for publishing,
  * and registers the Filtered List block with the page builder.
  */
 class ServiceProvider extends AddonServiceProvider
@@ -42,6 +42,11 @@ class ServiceProvider extends AddonServiceProvider
      * The block's front-end script, relative to the host's public directory once published.
      */
     public const string SCRIPT = 'vendor/aether-filtered-list/frontend/filtered-list.js';
+
+    /**
+     * The block's stylesheet, relative to the host's public directory once published.
+     */
+    public const string STYLESHEET = 'vendor/aether-filtered-list/frontend/filtered-list.css';
 
     /**
      * The tag the add-on's built files publish under: its Statamic slug, which `statamic:install`
@@ -98,7 +103,7 @@ class ServiceProvider extends AddonServiceProvider
             self::configPath() => config_path(self::CONFIG_KEY.'.php'),
         ], self::CONFIG_TAG);
 
-        // Offer the block's script for publishing to the host's public directory, under the tag
+        // Offer the block's script and stylesheet for publishing to the host's public directory, under the tag
         // that publishes the add-on's other built assets
         $this->publishes([
             self::frontendPath() => public_path(dirname(self::SCRIPT)),
@@ -148,7 +153,7 @@ class ServiceProvider extends AddonServiceProvider
     }
 
     /**
-     * The directory holding the built front-end script, which `vite.frontend.config.js` writes.
+     * The directory holding the built script and stylesheet, which `vite.frontend.config.js` writes.
      */
     public static function frontendPath(): string
     {
@@ -161,10 +166,29 @@ class ServiceProvider extends AddonServiceProvider
      */
     public static function scriptUrl(): string
     {
-        // hash_file() returns false only when the file cannot be read, and the built script ships with the add-on, so the cast is for the type alone
-        // @pest-mutate-ignore: RemoveStringCast
-        $hash = (string) hash_file('xxh32', self::frontendPath().'/'.basename(self::SCRIPT));
+        return self::versionedUrl(self::SCRIPT);
+    }
 
-        return asset(self::SCRIPT).'?v='.$hash;
+    /**
+     * The URL of the published stylesheet, with a version taken from its contents so a browser
+     * fetches it again after an update.
+     */
+    public static function stylesheetUrl(): string
+    {
+        return self::versionedUrl(self::STYLESHEET);
+    }
+
+    /**
+     * The URL of a published front-end file, with `?v=` and a hash of the built file's contents.
+     *
+     * @param  string  $published  The file's path under the host's public directory.
+     */
+    private static function versionedUrl(string $published): string
+    {
+        // hash_file() returns false only when the file cannot be read, and the built files ship with the add-on, so the cast is for the type alone
+        // @pest-mutate-ignore: RemoveStringCast
+        $hash = (string) hash_file('xxh32', self::frontendPath().'/'.basename($published));
+
+        return asset($published).'?v='.$hash;
     }
 }

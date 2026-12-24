@@ -56,14 +56,16 @@ Then request `/cp/addons` as a super user, in a browser or in process, and confi
 
 `npm run build` writes the production build to `resources/dist`, which is committed. In the host, `php artisan vendor:publish --tag=aether-filtered-list --force` copies `resources/dist/build` to `public/vendor/aether-filtered-list/build`, and `statamic:install` does the same after a `composer update`. After publishing, the `/cp/addons` page references the built `cp-<hash>.js` and `cp-<hash>.css` under `/vendor/aether-filtered-list/build/assets/`. `npm ci` needs `vendor/statamic/cms`, because `@statamic/cms` is a `file:` link into it, so run `composer install` first.
 
-## The block's script
+## The block's script and stylesheet
 
-`resources/js/frontend/filtered-list.js` searches and filters the cards and opens their details windows; the rules it applies are in `filter.js` beside it. `vite.frontend.config.js` builds both into `resources/dist/frontend/filtered-list.js`, which `npm run build` writes and which is committed. The provider publishes that directory under the `aether-filtered-list` tag, and the block's markup loads it with `<script type="module">`, so the browser runs it once however many blocks a page holds.
+`resources/js/frontend/filtered-list.js` searches and filters the cards and opens their details windows; the rules it applies are in `filter.js` beside it. `vite.frontend.config.js` builds both into `resources/dist/frontend/filtered-list.js`, and the stylesheet the script imports, `resources/css/frontend/filtered-list.css`, into `resources/dist/frontend/filtered-list.css`. `npm run build` writes both, and both are committed. The provider publishes that directory under the `aether-filtered-list` tag. The block's markup links the stylesheet first, so the cards render styled with or without the script, and loads the script with `<script type="module">`, so the browser runs it once however many blocks a page holds.
 
-Three suites check it:
+The stylesheet scopes every rule to the block's own class names and to the band's `.filtered-list` class. The band's background and heading come from the host theme, so the browser tests stand in for it: `tests/Browser/page.js` paints the band white or gray (`#faf8f9`) and gives the grid the theme's 15-pixel gutters.
+
+Three suites check them:
 
 - `tests/Markup/filter.test.js` covers the search and filter rules, and `tests/Markup/filtered-list.test.js` runs the script over the saved page in jsdom (`npm run test:scripts`).
-- `tests/Browser/cards.spec.js` runs the built script over the same page in Chromium with Playwright: the details window's focus, Tab, Escape and focus return, the count and focus while filtering, two blocks at once, and the page with the script blocked. It serves the page and the script by request routing, so it starts no server. Run `npm run build` first, then:
+- `tests/Browser/cards.spec.js` runs the built script over the same page in Chromium with Playwright: the details window's focus, Tab, Escape and focus return, the count and focus while filtering, two blocks at once, and the page with the script blocked. `tests/Browser/styles.spec.js` checks the stylesheet on both backgrounds: contrast (4.5:1 for text, 3:1 for control borders and the focus ring), axe with color contrast, no sideways scrolling or clipping at 320 pixels under the WCAG text spacing override, the hover shadow and reduced motion, forced colors, print, and the page with the stylesheet blocked. Both serve the page, the script and the stylesheet by request routing, so they start no server. Run `npm run build` first, then:
 
 ```bash
 npx playwright install chromium   # once per machine
@@ -74,7 +76,7 @@ The shared chain's `browser-tests` job runs `npm run test:browser` on Linux on e
 
 ## The accessibility check
 
-`tests/Markup/cards.a11y.test.js` runs [axe-core](https://github.com/dequelabs/axe-core) under Vitest (`npm run test:scripts`) against `tests/Fixtures/a11y/cards.html`, a page holding two rendered Filtered List blocks. It checks the page as served and as the block's script will leave it, with the filter form shown and a details window open. Color contrast is not checked there, because jsdom draws nothing.
+`tests/Markup/cards.a11y.test.js` runs [axe-core](https://github.com/dequelabs/axe-core) under Vitest (`npm run test:scripts`) against `tests/Fixtures/a11y/cards.html`, a page holding two rendered Filtered List blocks. It checks the page as served and as the block's script will leave it, with the filter form shown and a details window open. Color contrast is not checked there, because jsdom draws nothing; `tests/Browser/styles.spec.js` runs axe with it in Chromium.
 
 The page is written by the last test in `tests/Integration/CardsStyleTest.php`, which fails when the page no longer matches what the block renders. After a change to the block's markup, rewrite it and commit the result:
 

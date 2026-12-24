@@ -1,49 +1,11 @@
-// cspell:ignore networkidle
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
+import { block, open } from './page.js'
 
 /**
  * The Filtered List block's script in Chromium, over the page `tests/Integration/CardsStyleTest.php`
  * renders: a block with checkbox filters and a block with dropdowns, each holding Medicine,
  * Nursing and Pharmacy. Nursing and Pharmacy have details windows; Medicine has none.
  */
-const root = resolve(import.meta.dirname, '../..')
-const page = readFileSync(resolve(root, 'tests/Fixtures/a11y/cards.html'), 'utf8')
-const script = readFileSync(resolve(root, 'resources/dist/frontend/filtered-list.js'), 'utf8')
-const origin = 'http://localhost'
-
-/**
- * Serve the saved page and the built script, or block the script.
- *
- * @param {import('@playwright/test').Page} browserPage The page.
- * @param {{ blockScript?: boolean }} options Whether to block the script.
- */
-async function open(browserPage, { blockScript = false } = {}) {
-    await browserPage.route(`${origin}/**`, (route) => {
-        const url = new URL(route.request().url())
-        if (url.pathname === '/vendor/aether-filtered-list/frontend/filtered-list.js') {
-            return blockScript ? route.abort() : route.fulfill({ contentType: 'text/javascript', body: script })
-        }
-
-        if (url.pathname === '/') {
-            return route.fulfill({ contentType: 'text/html', body: page })
-        }
-
-        return route.fulfill({ status: 404, body: '' })
-    })
-    await browserPage.goto(`${origin}/`, { waitUntil: 'networkidle' })
-}
-
-/**
- * A block on the page.
- *
- * @param {import('@playwright/test').Page} browserPage The page.
- * @param {number} number 1 or 2.
- */
-function block(browserPage, number) {
-    return browserPage.locator(`#filtered-list-${number}`)
-}
 
 test.describe('the details window', () => {
     test.beforeEach(async ({ page: browserPage }) => {

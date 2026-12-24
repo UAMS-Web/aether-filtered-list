@@ -8,6 +8,7 @@
  * each card's name into a button that opens its details window. Hidden cards carry `hidden`, so
  * they leave the tab order, and filtering never moves focus.
  */
+import '../../css/frontend/filtered-list.css';
 import { normalizeQuery, statusText, visibility } from './filter.js';
 
 /**
