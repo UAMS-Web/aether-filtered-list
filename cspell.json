@@ -19,7 +19,7 @@
         { "filename": "rector.php", "words": ["uamswp"] },
         // The prefix of the page builder's block and fieldset handles, such as uamsweb_block_filtered_list.
         {
-            "filename": ["cspell.json", "README.md", "src/**", "tests/**", "resources/fieldsets/**", "resources/views/**"],
+            "filename": ["cspell.json", "README.md", "src/**", "tests/**", "resources/fieldsets/**", "resources/views/**", "docs/wiki/**"],
             "words": ["uamsweb"]
         }
     ],

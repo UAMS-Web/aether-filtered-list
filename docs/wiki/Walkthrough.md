@@ -1,17 +1,21 @@
-By the end of this page you will have <what the reader will have>. Replace this sentence with it, then the steps below.
+By the end of this page you will have a page with a Filtered List block that points at a table entry.
 
-It assumes the add-on is installed (see [Installation (README)](https://github.com/UAMS-Web/aether-filtered-list#installation)) in <the setup the reader needs>.
+It assumes the add-on is installed (see [Installation (README)](https://github.com/UAMS-Web/aether-filtered-list#installation)) on a site whose pages use the Aether page builder, with a `tables` collection whose entries hold a table in a `table_data` field. A site that keeps its tables elsewhere sets `source_collection` and `table_field` first (see [Reference](Reference.md)).
 
-## 1. <An action>
+## 1. Add the block
 
-<What to do, and what the reader sees afterward.>
+Edit a page in the Control Panel, open its page builder field, and choose **Filtered List** from the **Interactive** group. The block's fields open.
 
-## 2. <The next action>
+## 2. Choose the table and name the list
 
-<What to do, and what the reader sees afterward.>
+Pick the table entry in **Table**; the field offers only entries of the configured collection, and holds one. Fill in **Block Heading**, which is required and always shown as a level-two heading unless **Hide the block heading?** is on. Leave **Display Style** at **Cards with filters**, or choose **Compact list** or **Sortable table**.
 
-**Note:** mark a caution as a bold *Note* or *Warning* paragraph.
+## 3. Save and view the page
+
+Save the entry and view the page. In this release the block shows a notice in place of the list, saying the list display arrives in a later release. A block saved without a table or a heading shows which one it still needs instead.
+
+**Note:** **Block Description** holds 518 characters at most, and with **Include a Link to More** on, the button text and URL are required.
 
 ## Go further
 
-- [Task guide](Task-guide.md): <what it adds>.
+- [Turn the block off](Turn-the-block-off.md): hide the block from the picker on a site that should not offer it.
