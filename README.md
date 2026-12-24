@@ -2,7 +2,7 @@
 
 A Statamic add-on that adds a page builder block showing a table as a searchable, filterable list of cards in UAMS branding.
 
-The add-on holds its service provider and configuration so far. The block, its display styles and its editor documentation are tracked by the open issues in this repository.
+The add-on registers the Filtered List block with the page builder and reads a table entry's rows into items. The block's display styles, its column roles field and its editor documentation are tracked by the open issues in this repository; until they land, the block renders a notice naming what it still needs.
 
 ## Requirements
 
@@ -35,6 +35,19 @@ The settings are read under the `filtered-list` key, and publishing writes them 
 | `yes_values` | `yes`, `y`, `x`, `true`, `1` | The values read as yes. A column holding only yes and no values takes the option role by default. |
 | `no_values` | `no`, `n`, `false`, `0` | The values read as no. |
 | `checkbox_max_choices` | `8` | The most choices a filter shows as checkboxes; a filter with more is shown as a dropdown. |
+
+## The block
+
+With the add-on installed, the page builder's picker offers **Filtered List** in its Interactive group, under the handle `uamsweb_block_filtered_list`. Its fields are served as the fieldset `aether-filtered-list::uamsweb_block_filtered_list`, and the host's templates render it through `partial:page_builder/uamsweb_block_filtered_list`, which a view of the same name in the host's `resources/views` overrides.
+
+The table field offers only entries of the collection `source_collection` names. To turn the block off without removing the add-on, list its handle in the page builder's config:
+
+```php
+// config/aether-page-builder.php
+'blocks' => [
+    'disabled' => ['uamsweb_block_filtered_list'],
+],
+```
 
 ## License
 

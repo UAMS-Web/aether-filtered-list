@@ -1,0 +1,11 @@
+{{#
+    The Filtered List block, as the page builder's templates call it: partial:page_builder/uamsweb_block_filtered_list.
+    The list itself is built in later releases; until then the block shows a notice naming what it still needs.
+#}}
+<div class="uamsweb-filtered-list-placeholder" data-filtered-list-placeholder>
+    {{ if ! table || ! block_heading }}
+        <p>The Filtered List block needs: {{ if ! table }}a table{{ /if }}{{ if ! table && ! block_heading }}, {{ /if }}{{ if ! block_heading }}a heading{{ /if }}.</p>
+    {{ else }}
+        <p>The Filtered List block for {{ block_heading | sanitize }} is not shown yet: its list display arrives in a later release.</p>
+    {{ /if }}
+</div>
