@@ -28,11 +28,20 @@ final class StyleRegistry
      *
      * @var array<string, array{label: string, view: string}>
      */
-    private array $styles = [
-        self::DEFAULT => ['label' => 'Cards with filters', 'view' => 'filtered_list.cards'],
-        'list' => ['label' => 'Compact list', 'view' => 'filtered_list.list'],
-        'table' => ['label' => 'Sortable table', 'view' => 'filtered_list.table'],
-    ];
+    private array $styles;
+
+    /**
+     * Start with the three built-in styles. They are set here rather than as the property's
+     * default, so the lines run and coverage can tie each one to the tests that read it.
+     */
+    public function __construct()
+    {
+        $this->styles = [
+            self::DEFAULT => ['label' => 'Cards with filters', 'view' => 'filtered_list.cards'],
+            'list' => ['label' => 'Compact list', 'view' => 'filtered_list.list'],
+            'table' => ['label' => 'Sortable table', 'view' => 'filtered_list.table'],
+        ];
+    }
 
     /**
      * Add a style, or replace one registered earlier, other than cards.
