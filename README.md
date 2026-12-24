@@ -2,7 +2,7 @@
 
 A Statamic add-on that adds a page builder block showing a table as a searchable, filterable list of cards in UAMS branding.
 
-The add-on registers the Filtered List block with the page builder, lets an editor set each column's role, and renders the table, read from the table entry on every request, as cards, a compact list or a sortable table. A script searches and filters the items in every style, opens each card's or row's details in a window, and sorts the table by any column; without it, every item shows its description and link. A stylesheet gives the block its UAMS look.
+The add-on registers the Filtered List block with the page builder, lets an editor set each column's role, and renders the table, read from the table entry on every request, as cards, a compact list or a sortable table. A script searches and filters the items in every style, opens each card's or row's details in a window, and sorts the table by any column; without it, every item shows its description and link. A stylesheet gives the block its UAMS look. A site or another add-on can offer a display style of its own by registering it on the add-on's `StyleRegistry`; the [wiki](https://github.com/UAMS-Web/aether-filtered-list/wiki/Register-a-display-style) shows how.
 
 ## Requirements
 

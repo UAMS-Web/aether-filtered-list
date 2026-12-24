@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\View\FileViewFinder;
 use Statamic\Facades\Addon;
+use UAMSWeb\Aether\FilteredList\Display\StyleRegistry;
 use UAMSWeb\Aether\FilteredList\ServiceProvider;
 
 /**
@@ -79,4 +80,13 @@ it('loads its views under the aether-filtered-list namespace', function (): void
     // Expect the namespace to point at the add-on's views directory
     expect($finder)->toBeInstanceOf(FileViewFinder::class)
         ->and($resolved)->toContain(realpath(__DIR__.'/../../resources/views'));
+});
+
+it('holds one display style registry, so a style one provider registers reaches the block', function (): void {
+    // Register a style on the registry the container gives
+    app(StyleRegistry::class)->register('gallery', 'Photo gallery', 'fl-test::gallery');
+
+    // Expect the next resolution to be the same registry, holding it
+    expect(app(StyleRegistry::class))->toBe(app(StyleRegistry::class))
+        ->and(app(StyleRegistry::class)->has('gallery'))->toBeTrue();
 });

@@ -11,6 +11,7 @@ use Statamic\Facades\User;
 use Statamic\Fields\Value;
 use Statamic\Tags\Tags;
 use UAMSWeb\Aether\FilteredList\Display\CardsView;
+use UAMSWeb\Aether\FilteredList\Display\StyleRegistry;
 use UAMSWeb\Aether\FilteredList\ServiceProvider;
 use UAMSWeb\Aether\FilteredList\Table\Column;
 use UAMSWeb\Aether\FilteredList\Table\Item;
@@ -37,16 +38,10 @@ final class FilteredList extends Tags
     protected static $handle = 'filtered_list';
 
     /**
-     * The view the panel is rendered from. It includes the chosen style's own view,
-     * `filtered_list.<style>`.
+     * The view the panel is rendered from. It includes the chosen style's own view, from the
+     * add-on's `StyleRegistry`.
      */
     public const string VIEW = 'filtered_list.panel';
-
-    /**
-     * The display styles, the values the block's **Display Style** field saves. The first is the
-     * default, and what a saved style that no longer exists renders as.
-     */
-    public const array STYLES = ['cards', 'list', 'table'];
 
     /**
      * How many blocks this process has rendered, so each block's element ids are unique on a page,
@@ -124,9 +119,10 @@ final class FilteredList extends Tags
         $groups = CardsView::groups($parsed['items'], $parsed['columns'], $optionsLabel, $maxCheckboxes);
         $total = count($parsed['items']);
 
-        // Show the chosen style, or cards for one this add-on does not offer
+        // Show the chosen style, or cards for one no longer registered or whose view is missing
+        $styles = app(StyleRegistry::class);
         $style = $this->text('display_style');
-        $style = in_array($style, self::STYLES, true) ? $style : self::STYLES[0];
+        $style = $styles->has($style) && view()->exists($styles->view($style)) ? $style : StyleRegistry::DEFAULT;
 
         $headers = CardsView::tableHeaders($parsed['columns'], $optionsLabel);
 
@@ -153,6 +149,7 @@ final class FilteredList extends Tags
             'id' => 'filtered-list-'.self::$rendered,
             'heading' => $this->text('block_heading'),
             'style' => $style,
+            'styleView' => $styles->view($style),
             'headers' => $headers,
             // The name column's header is the block's own noun: "Program", or "Item" when none is set
             'nameHeader' => mb_strtoupper(mb_substr($singular, 0, 1)).mb_substr($singular, 1),
