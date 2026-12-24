@@ -11,9 +11,15 @@
 
 declare(strict_types=1);
 
+use Dom\HTMLDocument;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
+use Statamic\Auth\File\User as StatamicUser;
 use Statamic\Entries\Entry as EntryObject;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
+use Statamic\Facades\User;
 use UAMSWeb\Aether\FilteredList\Tests\TestCase;
 
 pest()->extend(TestCase::class)->in('Integration');
@@ -55,3 +61,107 @@ function tableEntry(string $id, array $rows, string $collection = 'tables', stri
 
     return $entry;
 }
+
+/**
+ * The sample table: three programs, a row with no name, and a column for each role.
+ *
+ * @return list<list<string>> The cells, header first.
+ */
+function sampleRows(): array
+{
+    return [
+        ['Program Name', 'Credential', 'College', 'Format', 'Length', 'Evening Classes', 'Part Time', 'Description', 'Page URL'],
+        ['Pharmacy', 'PharmD', 'College of Pharmacy', 'On campus', '4 years', 'no', 'yes', 'Prepare to practice pharmacy.', 'https://example.edu/pharmacy'],
+        ['Nursing', 'BSN', 'College of Nursing', 'On campus, Online', '4 years', 'yes', 'yes', 'Become a nurse.', '/nursing'],
+        ['', 'MS', 'College of Nursing', 'Online', '2 years', 'no', 'no', 'A row with no name.', '/none'],
+        ['Medicine', 'MD', 'College of Medicine', 'On campus', '4 years', 'no', 'no', '', ''],
+    ];
+}
+
+/**
+ * The roles the sample table's columns take.
+ *
+ * @return array<string, string> The roles, by column key.
+ */
+function sampleRoles(): array
+{
+    return [
+        'programname' => 'name',
+        'credential' => 'subtitle',
+        'college' => 'group',
+        'format' => 'filter',
+        'length' => 'fact',
+        'eveningclasses' => 'option',
+        'parttime' => 'option',
+        'description' => 'description',
+        'pageurl' => 'url',
+    ];
+}
+
+/**
+ * Render the block as a page builder set renders it.
+ *
+ * @param  array<array-key, mixed>  $values  The block's values, by handle, merged over a valid block on the sample table.
+ * @return string The rendered HTML.
+ */
+function renderCards(array $values = []): string
+{
+    $values = [
+        'id' => 'abc',
+        'table' => ['t1'],
+        'column_roles' => sampleRoles(),
+        'block_heading' => 'Degree Programs',
+        'item_singular' => 'program',
+        'item_plural' => 'programs',
+        'background_color' => 'bg-white',
+        ...array_filter($values, is_string(...), ARRAY_FILTER_USE_KEY),
+    ];
+
+    /** @var view-string $view */
+    $view = 'page_builder._uamsweb_block_filtered_list';
+
+    return View::make($view, [...$values, 'block' => $values])->render();
+}
+
+/**
+ * Parse rendered HTML into a document to query.
+ */
+function cardsDocument(string $html): HTMLDocument
+{
+    return HTMLDocument::createFromString('<!DOCTYPE html><html lang="en"><body>'.$html.'</body></html>', LIBXML_NOERROR);
+}
+
+/**
+ * The text of each element a selector matches, with whitespace collapsed.
+ *
+ * @return list<string> The texts.
+ */
+function texts(HTMLDocument $document, string $selector): array
+{
+    $texts = [];
+    foreach ($document->querySelectorAll($selector) as $element) {
+        $texts[] = trim((string) preg_replace('/[\s\x{00A0}]+/u', ' ', $element->textContent ?? ''));
+    }
+
+    return $texts;
+}
+
+/**
+ * Sign in a user, who can use the Control Panel when $editor is true.
+ */
+function signIn(bool $editor): void
+{
+    $user = User::make();
+    if (! $user instanceof StatamicUser) {
+        throw new RuntimeException('Statamic made no user object.');
+    }
+
+    $user->id('someone');
+    $user->email('someone@example.com');
+    // Every gate check reads the latest answer, because the first gate to answer wins
+    $GLOBALS['cardsEditor'] = $editor;
+    Gate::before(static fn (mixed $who, string $ability): ?bool => $ability === 'access cp' ? $GLOBALS['cardsEditor'] : null);
+    Auth::guard()->setUser($user);
+}
+
+// cspell:ignore programname eveningclasses parttime pageurl
