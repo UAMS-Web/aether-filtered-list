@@ -30,6 +30,12 @@ php artisan vendor:publish --tag=aether-filtered-list --force
 
 Each block loads the script and the stylesheet itself, so a page without the block requests neither. The stylesheet styles only the block's own class names, and leaves the band's background and heading to the theme.
 
+## Where the data comes from
+
+A block shows one table entry: an entry in the collection `source_collection` names (`tables` by default), whose `table_field` (`table_data` by default) holds the table as rows of cells, the header first. These are the entries and the field that [`uams-web/aether-tables`](https://github.com/UAMS-Web/aether-tables) gives the `tables` collection: the table an editor pastes or imports a spreadsheet into. The Table set that add-on registers shows either a table typed into the set or, with **Select a Table entry from the Tables collection**, one of these entries. One table entry can therefore feed a Table set on one page and a Filtered List block on another, and a change to the entry shows on both. This add-on reads those entries and changes none of them, and does not require `aether-tables`: a site that keeps its tables in another collection or field points the two settings there.
+
+The block reads the table on every request and gives each column a role from its header and values, which an editor can change under **Column Roles**. The wiki's [spreadsheet template](https://github.com/UAMS-Web/aether-filtered-list/wiki/The-spreadsheet-template) ([`docs/templates/filtered-list-template.xlsx`](docs/templates/filtered-list-template.xlsx), built by `scripts/build-spreadsheet-template.php`) is a table whose every column takes the right role on import, and [Column roles](https://github.com/UAMS-Web/aether-filtered-list/wiki/Column-roles) explains each role.
+
 ## Configuration
 
 The settings are read under the `filtered-list` key, and publishing writes them to `config/filtered-list.php`. Every key has a default, so a host that publishes nothing gets the values below.
