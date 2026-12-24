@@ -5,12 +5,17 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\FilteredList\Tests;
 
 use Illuminate\Foundation\Application;
+use Statamic\Addons\Manifest;
 use Statamic\Testing\AddonTestCase;
+use UAMSWeb\Aether\Fieldtypes\ServiceProvider as FieldtypesServiceProvider;
 use UAMSWeb\Aether\FilteredList\ServiceProvider;
+use UAMSWeb\Aether\PageBuilder\ServiceProvider as PageBuilderServiceProvider;
+use UAMSWeb\Aether\Shared\ServiceProvider as SharedServiceProvider;
 
 /**
  * Base class for the Integration suite: boots a minimal Statamic through
- * Orchestra Testbench with this add-on's provider registered.
+ * Orchestra Testbench with this add-on and the add-ons its block reads, booted
+ * as add-ons in the order a host boots them.
  */
 abstract class TestCase extends AddonTestCase
 {
@@ -22,6 +27,19 @@ abstract class TestCase extends AddonTestCase
     protected string $addonServiceProvider = ServiceProvider::class;
 
     /**
+     * The installed add-ons the block's fieldset reads, in boot order: the
+     * fieldtypes it uses (such as `true_false`), the shared fieldsets it imports
+     * from, and the page builder, whose registry, fieldtypes and fieldsets it uses.
+     *
+     * @var list<class-string>
+     */
+    public const array DEPENDENCY_PROVIDERS = [
+        FieldtypesServiceProvider::class,
+        SharedServiceProvider::class,
+        PageBuilderServiceProvider::class,
+    ];
+
+    /**
      * Give each parallel worker its own add-on manifest.
      *
      * Testbench's workers share one application skeleton, and Testbench gives each
@@ -31,6 +49,10 @@ abstract class TestCase extends AddonTestCase
      * when its provider registers, so it is set on every boot before that:
      * Testbench calls this method ahead of registering providers, while
      * `getEnvironmentSetUp()` runs after they have registered.
+     *
+     * It also registers the providers of the add-ons the block reads directly before
+     * this add-on's, as a host does, so the page builder's block registry is bound
+     * and already holds the blocks it ships when this add-on registers its own.
      *
      * @param  Application  $app  The application being configured.
      * @return array<int, class-string> The providers to register, in boot order.
@@ -44,7 +66,12 @@ abstract class TestCase extends AddonTestCase
             $_SERVER['STATAMIC_ADDONS_CACHE'] = $manifest;
         }
 
-        return parent::getPackageProviders($app);
+        // Put the providers of the add-ons the block reads directly before this add-on's
+        $providers = parent::getPackageProviders($app);
+        $at = array_search($this->addonServiceProvider, $providers, true);
+        array_splice($providers, $at === false ? \count($providers) : $at, 0, self::DEPENDENCY_PROVIDERS);
+
+        return $providers;
     }
 
     /**
@@ -70,11 +97,52 @@ abstract class TestCase extends AddonTestCase
         // Let Statamic's test case configure the environment first
         parent::getEnvironmentSetUp($app);
 
+        // List the add-ons the block reads in the manifest beside this one, so Statamic boots each
+        // as an add-on: their fieldtypes, their fieldsets' namespaces and the blocks they ship
+        $manifest = $app->make(Manifest::class);
+        foreach (self::DEPENDENCY_PROVIDERS as $provider) {
+            $manifest->manifest = [...$manifest->manifest ?? [], ...self::manifestEntry($provider)];
+        }
+
         // Point the license-check cache at this worker's directory, if any
         $path = self::outpostCachePath($_SERVER['TEST_TOKEN'] ?? null);
         if ($path !== null) {
             $app['config']->set('cache.stores.outpost.path', $path);
         }
+    }
+
+    /**
+     * An installed add-on's manifest entry, read from its `composer.json` the way
+     * Statamic's test case builds the entry for this add-on.
+     *
+     * Statamic's test case lists only the add-on under test, and runs an add-on
+     * provider's `bootAddon()` only for a listed add-on.
+     *
+     * @param  class-string  $provider  The add-on's service provider, in its `src` directory.
+     * @return array<string, array{id: string, slug: ?string, version: string, namespace: string, autoload: string, provider: class-string}> The entry, keyed by package name.
+     */
+    public static function manifestEntry(string $provider): array
+    {
+        // Read the installed package's composer.json beside its provider
+        $directory = \dirname((string) new \ReflectionClass($provider)->getFileName(), 2);
+        $json = json_decode((string) file_get_contents($directory.'/composer.json'), true, flags: JSON_THROW_ON_ERROR);
+        if (! is_array($json) || ! is_string($json['name'] ?? null)) {
+            throw new \RuntimeException("The composer.json beside {$provider} has no package name.");
+        }
+
+        // Describe it as Statamic describes this add-on
+        $namespace = substr($provider, 0, (int) strrpos($provider, '\\'));
+        $autoload = data_get($json, ['autoload', 'psr-4', $namespace.'\\']);
+        $slug = data_get($json, 'extra.statamic.slug');
+
+        return [$json['name'] => [
+            'id' => $json['name'],
+            'slug' => is_string($slug) ? $slug : null,
+            'version' => 'dev-main',
+            'namespace' => $namespace,
+            'autoload' => is_string($autoload) ? $autoload : 'src/',
+            'provider' => $provider,
+        ]];
     }
 
     /**

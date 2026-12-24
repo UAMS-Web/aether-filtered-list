@@ -1,0 +1,172 @@
+title: 'UAMSWeb Block, Filtered List'
+fields:
+  -
+    handle: table
+    field:
+      type: filtered_list_table
+      display: Table
+      instructions: 'Required. The table entry that holds the list, with a header row. Each row after the header becomes one item.'
+      max_items: 1
+      create: false
+      replicator_preview: false
+      localizable: false
+      validate:
+        - required
+  -
+    handle: display_style
+    field:
+      type: select
+      display: 'Display Style'
+      instructions: 'How the list is shown. A sortable table shows as stacked rows in a narrow content column, so set Content Width to Wide for a side-by-side table.'
+      options:
+        -
+          key: cards
+          value: 'Cards with filters'
+        -
+          key: list
+          value: 'Compact list'
+        -
+          key: table
+          value: 'Sortable table'
+      default: cards
+      replicator_preview: false
+      localizable: false
+      validate:
+        - required
+  -
+    handle: item_singular
+    field:
+      type: text
+      display: 'One Item Is a'
+      instructions: 'What one row of the table is, in lowercase, such as "program", "medication" or "provider".'
+      replicator_preview: false
+      localizable: false
+  -
+    handle: item_plural
+    field:
+      type: text
+      display: 'Several Items Are'
+      instructions: 'The plural, such as "programs". Visitors see it in "Search programs" and "Showing 4 of 37 programs". With either box empty, the block says "item" and "items".'
+      replicator_preview: false
+      localizable: false
+  -
+    handle: block_heading
+    field: aether-page-builder::uamsweb_common_block.block_heading
+    config:
+      display: 'Block Heading'
+      instructions: 'Required. Like every UAMS block, the block starts with this heading, always a level-two heading. Capitalize it as a composition title in AP style.'
+      validate:
+        - required
+  -
+    handle: hide_block_heading
+    field: aether-page-builder::uamsweb_common_block.hide_block_heading
+    config:
+      instructions: 'Screen readers and search engines still get the heading. Hiding it is strongly discouraged: the visible heading is where people scanning the page start reading.'
+  -
+    handle: block_description
+    field: aether-page-builder::uamsweb_common_block.description_textarea_weighted
+    config:
+      display: 'Block Description'
+      instructions: 'Optional. Shown under the heading. Up to 518 characters, 317 or fewer recommended.'
+      validate:
+        - 'max:518'
+  -
+    handle: show_filters
+    field: aether-shared::uamsweb_common.true_false
+    config:
+      display: 'Show Search and Filters'
+      instructions: 'Shows a search box and a filter for each filter column above the list.'
+      default: true
+      replicator_preview: false
+  -
+    handle: options_label
+    field:
+      type: text
+      display: 'Yes/No Options Group Name'
+      instructions: 'The filter heading and card label for the yes/no columns. Leave it blank for "Options".'
+      replicator_preview: false
+      localizable: false
+  -
+    handle: content_width
+    field:
+      type: select
+      display: 'Content Width'
+      instructions: 'The background always runs the full width of the page. The heading, list and button stop at this width.'
+      options:
+        -
+          key: wide
+          value: 'Wide (1020px)'
+        -
+          key: content
+          value: 'Content (630px)'
+      default: wide
+      replicator_preview: false
+      localizable: false
+      validate:
+        - required
+  -
+    handle: filters_width
+    field:
+      type: select
+      display: 'Search and Filter Width'
+      instructions: 'The search box and filters stop at this width, centered. They are never wider than the content width.'
+      options:
+        -
+          key: content
+          value: 'Content (630px)'
+        -
+          key: wide
+          value: 'Wide (1020px)'
+      default: content
+      replicator_preview: false
+      localizable: false
+      validate:
+        - required
+  -
+    handle: background_color
+    field: aether-page-builder::uamsweb_common_block.background_color_simple
+    config:
+      display: 'Background Color'
+      instructions: 'Auto alternates white and gray with the UAMS blocks next to it.'
+      replicator_preview: false
+      validate:
+        - required
+  -
+    handle: more_query
+    field: aether-page-builder::uamsweb_common_block.more_query
+    config:
+      display: 'Include a Link to More'
+      instructions: 'A button under the list, such as a link to a full catalog or a related page.'
+  -
+    handle: more_heading
+    field: aether-shared::uamsweb_common_block_footer_link.more_heading
+    config:
+      display: 'Introduction'
+      instructions: 'Optional. A sentence above the button.'
+      validate: []
+      if:
+        more_query: 'equals true'
+  -
+    handle: more_button_text
+    field: aether-shared::uamsweb_common_block_footer_link.more_button_text
+    config:
+      display: 'Button Text'
+      instructions: 'Required with a link to more. Two to four words that say what to do, such as "Explore all programs". Avoid "Click here" and "Learn more".'
+      if:
+        more_query: 'equals true'
+  -
+    handle: more_button_url
+    field: aether-shared::uamsweb_common_block_footer_link.more_button_url
+    config:
+      display: 'Button URL'
+      instructions: 'Required with a link to more. The page the button opens.'
+      if:
+        more_query: 'equals true'
+  -
+    handle: more_button_link_description
+    field: aether-shared::uamsweb_common_block_footer_link.more_button_link_description
+    config:
+      display: 'Link Description'
+      instructions: 'Describes where the link goes, for screen readers. Make it unique on the page, and do not repeat the button text or a heading.'
+      if:
+        more_query: 'equals true'
