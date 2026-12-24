@@ -12,7 +12,9 @@ Pick the table entry in **Table**; the field offers only entries of the configur
 
 ## 3. Save and view the page
 
-Save the entry and view the page. The block shows its heading, the item count and a card for each row with a name: the name as a level-three heading, the group, the facts, and the description with a link named "Visit the page for" the item. A row with no name is left out. Until the search and filter script arrives, the filter form stays hidden; every display style shows as cards until the others arrive.
+Save the entry and view the page. The block shows its heading, the item count and a card for each row with a name: the name as a level-three heading, the group, the facts, and the description with a link named "Visit the page for" the item. A row with no name is left out. Every display style shows as cards until the others arrive.
+
+Above the cards, a search box and the filters narrow the list: ticking more boxes in one group shows more cards, and a choice in another group narrows them. The count under the form says how many are shown. Each name with a description or link opens a window holding them; Escape closes it. Without the script, the form stays hidden and each card shows its description and link instead.
 
 When the block cannot render (no table, a deleted table, no name column or no heading), a person signed in to the Control Panel sees a notice saying why, and visitors see nothing (see [Troubleshooting](Troubleshooting.md)).
 

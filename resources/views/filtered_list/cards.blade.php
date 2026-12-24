@@ -9,7 +9,10 @@
     `data-search` and `data-fl-g-<group>` attributes, hides each card's inline details, and shows the name button
     that opens the card's `<dialog>`.
 
-    Variables: $id, $heading, $cards, $groups, $plural, $showFilters, $filtersWidth, $count, $strings (from
+    The script is loaded from here, so only a page with the block requests it; a module loads once however many
+    blocks the page holds.
+
+    Variables: $id, $heading, $script, $cards, $groups, $plural, $showFilters, $filtersWidth, $count, $strings (from
     UAMSWeb\Aether\FilteredList\Tags\FilteredList).
 --}}
 <div class="uamsweb-filtered-list" id="{{ $id }}" data-filtered-list data-strings="{{ json_encode($strings) }}">
@@ -120,4 +123,6 @@
             <button type="button" class="uamsweb-filtered-list__reset" data-fl-reset>Reset filters</button>
         @endif
     </div>
+
+    <script type="module" src="{{ $script }}"></script>
 </div>

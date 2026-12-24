@@ -2,7 +2,7 @@
 
 A Statamic add-on that adds a page builder block showing a table as a searchable, filterable list of cards in UAMS branding.
 
-The add-on registers the Filtered List block with the page builder, lets an editor set each column's role, and renders the table as cards, read from the table entry on every request. The search and filter script, the stylesheet, and the compact list and sortable table styles are tracked by the open issues in this repository; until they land, every block shows as cards with the filter form hidden.
+The add-on registers the Filtered List block with the page builder, lets an editor set each column's role, and renders the table as cards, read from the table entry on every request. A script searches and filters the cards and opens each card's details in a window; without it, every card shows its description and link. The stylesheet, and the compact list and sortable table styles, are tracked by the open issues in this repository; until they land, every block shows as cards.
 
 ## Requirements
 
@@ -21,6 +21,14 @@ Statamic discovers the service provider through `extra.laravel.providers` in `co
 ```bash
 php artisan vendor:publish --tag=aether-filtered-list-config
 ```
+
+The block's script is published to `public/vendor/aether-filtered-list/frontend/` with the add-on's other built files. `php artisan statamic:install` publishes it after a `composer update`; to publish it by hand:
+
+```bash
+php artisan vendor:publish --tag=aether-filtered-list --force
+```
+
+Each block loads the script itself, so a page without the block does not request it.
 
 ## Configuration
 
