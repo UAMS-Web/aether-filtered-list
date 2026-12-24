@@ -1,25 +1,26 @@
 One entry per symptom, as you meet it: the message or behavior, its cause, and the fix.
 
-- [The block says it needs a table or a heading](#the-block-says-it-needs-a-table-or-a-heading)
-- [The block says it is not shown yet](#the-block-says-it-is-not-shown-yet)
+- [The block shows a notice instead of the list](#the-block-shows-a-notice-instead-of-the-list)
+- [The page shows nothing where the block is](#the-page-shows-nothing-where-the-block-is)
 - [The Table field offers no entries](#the-table-field-offers-no-entries)
 - [Fixed](#fixed)
 
-## The block says it needs a table or a heading
+## The block shows a notice instead of the list
 
-The page shows "The Filtered List block needs: a table, a heading." or names one of them.
+A person signed in to the Control Panel sees one of these in place of the block:
 
-**Cause:** the block was saved, or its content imported, without a table entry or without a heading.
+| Notice | Cause | Fix |
+| --- | --- | --- |
+| Choose a table in the Filtered List block. | No table entry is chosen. | Choose one in **Table**. |
+| The Filtered List block’s table was not found. It may have been deleted. | The chosen entry was deleted, or is not in the collection `source_collection` names. | Choose another table, or restore the entry. |
+| The Filtered List block’s table has no name column. Choose the column that holds the names under Column Roles. | No column holds the Name role, or the table has no rows. | Set a column to **Name** under **Column Roles**. |
+| The Filtered List block needs a heading. | **Block Heading** is empty, as content imported without one can be. | Fill in **Block Heading**. |
 
-**Fix:** edit the page, choose a table in **Table** and fill in **Block Heading**, then save.
+## The page shows nothing where the block is
 
-## The block says it is not shown yet
+**Cause:** the block cannot render, and visitors are never shown why.
 
-The page shows "The Filtered List block for <heading> is not shown yet: its list display arrives in a later release."
-
-**Cause:** the block is complete, and this release does not yet render the list.
-
-**Fix:** none in this release; the display styles arrive in later releases.
+**Fix:** sign in to the Control Panel and view the page again to see the notice, then see [the table above](#the-block-shows-a-notice-instead-of-the-list).
 
 ## The Table field offers no entries
 

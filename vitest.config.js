@@ -3,11 +3,11 @@ import vue from '@vitejs/plugin-vue';
 import { configDefaults, defineConfig } from 'vitest/config';
 import statamicStubs from './resources/js/testing/statamic-stubs-plugin.js';
 
-// Two projects: the repository's own Node scripts (the guards in `scripts/`), and the add-on's
+// Three projects: the repository's own Node scripts (the guards in `scripts/`), the add-on's
 // Control Panel components under the shared Statamic harness (the `testing-statamic-cp-components`
-// skill). The components use `vue()` from `@vitejs/plugin-vue`, not the `statamic()` plugin, which
-// rewrites `vue` to `window.Vue`, a global only the Control Panel has. The add-on's PHP tests run
-// under Pest, not here.
+// skill), and the accessibility check of the block's rendered markup. The components use `vue()`
+// from `@vitejs/plugin-vue`, not the `statamic()` plugin, which rewrites `vue` to `window.Vue`,
+// a global only the Control Panel has. The add-on's PHP tests run under Pest, not here.
 const exclude = [...configDefaults.exclude, '.claude/worktrees/**'];
 
 export default defineConfig({
@@ -31,6 +31,16 @@ export default defineConfig({
                     exclude,
                     environment: 'jsdom',
                     setupFiles: ['resources/js/testing/statamic-harness.js'],
+                },
+            },
+            {
+                test: {
+                    // The block's rendered page, checked with axe. A Pest test keeps the page in
+                    // `tests/Fixtures/a11y/` current with what the block renders.
+                    name: 'markup',
+                    include: ['tests/Markup/**/*.test.js'],
+                    exclude,
+                    environment: 'jsdom',
                 },
             },
         ],

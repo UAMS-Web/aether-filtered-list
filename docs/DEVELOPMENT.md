@@ -56,6 +56,16 @@ Then request `/cp/addons` as a super user, in a browser or in process, and confi
 
 `npm run build` writes the production build to `resources/dist`, which is committed. In the host, `php artisan vendor:publish --tag=aether-filtered-list --force` copies `resources/dist/build` to `public/vendor/aether-filtered-list/build`, and `statamic:install` does the same after a `composer update`. After publishing, the `/cp/addons` page references the built `cp-<hash>.js` and `cp-<hash>.css` under `/vendor/aether-filtered-list/build/assets/`. `npm ci` needs `vendor/statamic/cms`, because `@statamic/cms` is a `file:` link into it, so run `composer install` first.
 
+## The accessibility check
+
+`tests/Markup/cards.a11y.test.js` runs [axe-core](https://github.com/dequelabs/axe-core) under Vitest (`npm run test:scripts`) against `tests/Fixtures/a11y/cards.html`, a page holding two rendered Filtered List blocks. It checks the page as served and as the block's script will leave it, with the filter form shown and a details window open. Color contrast is not checked there, because jsdom draws nothing.
+
+The page is written by the last test in `tests/Integration/CardsStyleTest.php`, which fails when the page no longer matches what the block renders. After a change to the block's markup, rewrite it and commit the result:
+
+```bash
+A11Y_FIXTURE_WRITE=1 vendor/bin/pest tests/Integration/CardsStyleTest.php --filter="accessibility"
+```
+
 ## Editions can be added later
 
 An add-on declares no editions by default. Whether it can gain `["free", "pro"]` after a public tag without disturbing installs was measured in a host by pointing the path repository at a copy of an add-on without editions and then at one with `extra.statamic.editions` set to `["free", "pro"]`, each followed by `composer update` and a read of `Addon::get('<package>')`.

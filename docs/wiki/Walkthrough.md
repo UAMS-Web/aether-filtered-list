@@ -12,7 +12,9 @@ Pick the table entry in **Table**; the field offers only entries of the configur
 
 ## 3. Save and view the page
 
-Save the entry and view the page. In this release the block shows a notice in place of the list, saying the list display arrives in a later release. A block saved without a table or a heading shows which one it still needs instead.
+Save the entry and view the page. The block shows its heading, the item count and a card for each row with a name: the name as a level-three heading, the group, the facts, and the description with a link named "Visit the page for" the item. A row with no name is left out. Until the search and filter script arrives, the filter form stays hidden; every display style shows as cards until the others arrive.
+
+When the block cannot render (no table, a deleted table, no name column or no heading), a person signed in to the Control Panel sees a notice saying why, and visitors see nothing (see [Troubleshooting](Troubleshooting.md)).
 
 **Note:** **Block Description** holds 518 characters at most, and with **Include a Link to More** on, the button text and URL are required.
 

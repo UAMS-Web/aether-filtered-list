@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Illuminate\Support\Facades\View;
 use Illuminate\Validation\ValidationException;
 use Statamic\Facades\Fieldset;
 use Statamic\Fields\Field;
@@ -17,7 +16,7 @@ use UAMSWeb\Aether\PageBuilder\DefaultRegistrations;
 
 /**
  * The Filtered List block is registered with the page builder, served as a
- * namespaced fieldset, validated, and rendered as a placeholder.
+ * namespaced fieldset, and validated. tests/Integration/CardsStyleTest.php renders it.
  *
  * @command  vendor/bin/pest tests/Integration/FilteredListBlockTest.php
  */
@@ -58,20 +57,6 @@ function pickerHandles(array $groups): array
     }
 
     return $handles;
-}
-
-/**
- * Render the block's view under the name the page builder's templates call.
- *
- * @param  array<array-key, mixed>  $values  The block's values, by handle.
- * @return string The rendered HTML.
- */
-function renderBlock(array $values): string
-{
-    /** @var view-string $view */
-    $view = 'page_builder._uamsweb_block_filtered_list';
-
-    return View::make($view, array_filter($values, is_string(...), ARRAY_FILTER_USE_KEY))->render();
 }
 
 /**
@@ -314,26 +299,4 @@ it('keeps the table fieldtype out of the blueprint builder picker', function ():
     // Expect the fieldtype hidden from the picker
     expect(new FilteredListTable()->selectable())->toBeFalse()
         ->and(FilteredListTable::handle())->toBe('filtered_list_table');
-});
-
-it('renders a placeholder naming what the block still needs', function (array $values, string $text): void {
-    // Render the view under the name the page builder's templates call
-    $html = renderBlock($values);
-
-    // Expect the notice
-    expect(preg_replace('/\s+/', ' ', strip_tags($html)))->toContain($text);
-})->with([
-    'nothing set' => [[], 'The Filtered List block needs: a table, a heading.'],
-    'no table' => [['block_heading' => 'Programs'], 'The Filtered List block needs: a table.'],
-    'no heading' => [['table' => 'x'], 'The Filtered List block needs: a heading.'],
-    'both set' => [['table' => 'x', 'block_heading' => 'Programs'], 'The Filtered List block for Programs is not shown yet'],
-]);
-
-it('escapes the heading in the placeholder', function (): void {
-    // A heading holding markup
-    $html = renderBlock(['table' => 'x', 'block_heading' => '<b>Programs</b>']);
-
-    // Expect it escaped
-    expect($html)->toContain('&lt;b&gt;Programs&lt;/b&gt;')
-        ->not->toContain('<b>Programs</b>');
 });
