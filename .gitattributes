@@ -28,6 +28,7 @@
 *.ico -text
 *.pdf -text
 *.zip -text
+*.xlsx -text
 
 # Development-only paths stay out of `git archive` and release packaging.
 /.gitattributes export-ignore

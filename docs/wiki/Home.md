@@ -11,11 +11,16 @@ This wiki holds the documentation: a walkthrough, task guides, the reference, an
 
 ## Guides
 
+- [The spreadsheet template](The-spreadsheet-template.md): start a table the block reads with no setup.
+- [Column roles](Column-roles.md): what each column does in the block, and how the block suggests a role.
+- [Update a list](Update-a-list.md): change the table after the block is on a page.
+- [Accessibility](Accessibility.md): what visitors get, what editors can do, and how it was checked.
+- [Register a display style](Register-a-display-style.md): offer a display style of your own from another add-on.
 - [Turn the block off](Turn-the-block-off.md): hide the block from the page builder without removing the add-on.
 
 ## Troubleshooting
 
-- [Troubleshooting](Troubleshooting.md): the notices the block shows, and what each means.
+- [Troubleshooting](Troubleshooting.md): the notices the block and **Column Roles** show, and what each means.
 
 ## Reference
 

@@ -2,6 +2,10 @@ By the end of this page you will have a page with a Filtered List block that poi
 
 It assumes the add-on is installed (see [Installation (README)](https://github.com/UAMS-Web/aether-filtered-list#installation)) on a site whose pages use the Aether page builder, with a `tables` collection whose entries hold a table in a `table_data` field. A site that keeps its tables elsewhere sets `source_collection` and `table_field` first (see [Reference](Reference.md)).
 
+## Before you start
+
+The block shows a table entry, so the table comes first. [The spreadsheet template](The-spreadsheet-template.md) is the quickest start: import it into a table entry and every column takes the right role.
+
 ## 1. Add the block
 
 Edit a page in the Control Panel, open its page builder field, and choose **Filtered List** from the **Interactive** group. The block's fields open.
@@ -22,4 +26,8 @@ When the block cannot render (no table, a deleted table, no name column or no he
 
 ## Go further
 
+- [Column roles](Column-roles.md): what each role does, and how the block suggests one.
+- [Update a list](Update-a-list.md): change the table after the block is on a page.
+- [Accessibility](Accessibility.md): what visitors get, and how it was checked.
+- [Register a display style](Register-a-display-style.md): offer a style of your own from another add-on.
 - [Turn the block off](Turn-the-block-off.md): hide the block from the picker on a site that should not offer it.
