@@ -21,8 +21,8 @@ runs:
         coverage: ${{ inputs.coverage }}
         # Composer checks the lock against the installed extensions, and the Windows runner image of
         # setup-php enables none of these by default: league/flysystem-local needs ext-fileinfo, and
-        # phpoffice/phpspreadsheet, which uams-web/aether-page-builder pulls in, needs ext-gd and
-        # ext-zip.
+        # the spreadsheet library behind `maatwebsite/excel`, which uams-web/aether-page-builder pulls
+        # in, needs ext-gd and ext-zip.
         extensions: fileinfo, gd, zip
         tools: composer:v2
 
