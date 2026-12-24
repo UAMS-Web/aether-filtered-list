@@ -118,6 +118,7 @@ it('reads its limits and yes and no spellings from the constructor', function ()
         ->and($parser->defaultRole('custom', ['a', 'b', 'a']))->toBe('filter')
         ->and($parser->defaultRole('custom', ['a', 'b', 'c', 'a']))->toBe('fact')
         ->and($parser->defaultRole('custom', ['Oui', 'non']))->toBe('option')
+        ->and(new ItemParser(yesValues: ['Oui'], noValues: ['NON'])->defaultRole('custom', ['oui', 'Non']))->toBe('option')
         ->and($parser->defaultRole('custom', ['yes', 'no', 'yes']))->toBe('filter');
 });
 
@@ -130,7 +131,7 @@ it('builds a parser from the config array', function (): void {
         'no_values' => ['NON'],
     ]);
 
-    // Expect the values, with the spellings lowercased
+    // Expect the values, with the spellings lowercased by the constructor
     expect($parser->filterMaxLength)->toBe(10)
         ->and($parser->filterMaxChoices)->toBe(3)
         ->and($parser->yesValues)->toBe(['oui', 'si'])
@@ -310,6 +311,35 @@ it('gives a single role to the first column that suggests it and shows the rest 
     'keywords' => ['keywords', 'Keywords', 'Tags'],
 ]);
 
+it('shows a repeated single-role header as a fact', function (): void {
+    // Two columns headed College, whose values alone would make a filter
+    $result = new ItemParser()->parse(tableRows([
+        ['Name', 'College', 'College'],
+        ['A', 'Medicine', 'North'],
+        ['B', 'Medicine', 'North'],
+        ['C', 'Public Health', 'South'],
+    ]));
+
+    // Expect the second to suggest the group and be shown as a fact
+    expect(columnRoles($result))->toBe(['name' => 'name', 'college' => 'group', 'college-2' => 'fact'])
+        ->and($result['columns'][2]->suggested)->toBe('group');
+});
+
+it('keeps the label of a header with no ASCII letter or digit', function (): void {
+    // Headers that normalize to nothing
+    $result = new ItemParser()->parse(tableRows([
+        ['Name', '日本語', '#'],
+        ['A', 'x', 'y'],
+    ]));
+
+    // Expect numbered keys and the headers as labels
+    expect(array_map(static fn (Column $column): array => [$column->key, $column->label], $result['columns']))->toBe([
+        ['name', 'Name'],
+        ['column-2', '日本語'],
+        ['column-3', '#'],
+    ]);
+});
+
 it('gives the name to the first name column and shows a second as a fact', function (): void {
     // Two name columns
     $result = new ItemParser()->parse(tableRows([
@@ -391,6 +421,12 @@ it('returns the href of a hyperlinked URL cell', function (string $cell, string 
     'an address with no scheme' => ['example.edu', ''],
     'an address not at the start' => ['see https://example.edu', ''],
     'an encoded link' => ['<a href="https://example.edu/?a=1&amp;b=2">x</a>', 'https://example.edu/?a=1&b=2'],
+    'an unquoted href' => ['<a href=https://example.edu/d>Read</a>', 'https://example.edu/d'],
+    'the href ahead of a data-href' => ["<a href='https://example.edu/e' data-href='javascript:x'>t</a>", 'https://example.edu/e'],
+    'the href behind a data-href' => ["<a data-href='javascript:x' href='https://example.edu/f'>t</a>", 'https://example.edu/f'],
+    'a link across lines' => ["<a\nhref=\"/g\">t</a>", '/g'],
+    'a backslash after the first slash' => ['/\\evil.example', ''],
+    'a backslash link' => ['<a href="/\\/evil.example">x</a>', ''],
 ]);
 
 it('splits a cell with several values on commas and semicolons', function (string $cell, array $values): void {
@@ -407,21 +443,49 @@ it('splits a cell with several values on commas and semicolons', function (strin
     'semicolons' => ['North; South ;East', ['North', 'South', 'East']],
     'both' => ['North, South; East', ['North', 'South', 'East']],
     'empty and repeated items dropped' => ['North,, North;', ['North']],
+    'an empty item between two' => ['North,,South', ['North', 'South']],
     'a number with thousands separators kept' => ['1,250,000; 12,5', ['1,250,000', '12', '5']],
     'one value' => ['North', ['North']],
 ]);
 
 it('reads cells as plain text', function (): void {
-    // Cells with tags, entities and line breaks
+    // Cells with tags, comments, entities and line breaks in every text field
     $result = new ItemParser()->parse(tableRows([
-        ['Name', 'College', 'Notes'],
-        ["<strong>Nursing</strong>\n &amp; Health", '<em>Nursing</em>', "Line one\n\nline&nbsp;two"],
+        ['Name', 'Credential', 'College', 'Department', 'Description', 'Keywords', 'Notes'],
+        [
+            "<strong>Nursing</strong>\n &amp; Health",
+            '<abbr title="x">BSN</abbr>',
+            '<em>Nursing</em>',
+            '<span class="d">Adult &#039;Care&#039;</span>',
+            '<p>It&apos;s <b>&quot;great&quot;</b>.</p><!-- note -->',
+            '<i>rn</i>&nbsp;nurse',
+            "Line one\n\nline&nbsp;two",
+        ],
+    ]));
+    $item = $result['items'][0];
+
+    // Expect tags and comments gone, entities decoded and whitespace collapsed
+    expect($item->name)->toBe('Nursing & Health')
+        ->and($item->subtitle)->toBe('BSN')
+        ->and($item->group)->toBe('Nursing')
+        ->and($item->subgroup)->toBe("Adult 'Care'")
+        ->and($item->description)->toBe('It\'s "great".')
+        ->and($item->keywords)->toBe('rn nurse')
+        ->and($item->valuesFor('notes'))->toBe(['Line one line two']);
+});
+
+it('keeps a less-than sign an editor typed', function (): void {
+    // Cells with a literal less-than sign, and an escaped one
+    $result = new ItemParser()->parse(tableRows([
+        ['Name', 'Ages'],
+        ['x<y', 'Ages <18 and 3 > 2'],
+        ['&lt;b&gt; tag', '<3'],
     ]));
 
-    // Expect tags gone, entities decoded and whitespace collapsed
-    expect($result['items'][0]->name)->toBe('Nursing & Health')
-        ->and($result['items'][0]->group)->toBe('Nursing')
-        ->and($result['items'][0]->valuesFor('notes'))->toBe(['Line one line two']);
+    // Expect the text as typed, and an escaped tag decoded rather than stripped
+    expect(itemNames($result))->toBe(['<b> tag', 'x<y'])
+        ->and($result['items'][1]->valuesFor('ages'))->toBe(['Ages <18 and 3 > 2'])
+        ->and($result['items'][0]->valuesFor('ages'))->toBe(['<3']);
 });
 
 it('skips a row whose name is empty', function (): void {
@@ -468,6 +532,18 @@ it('reads rows that are malformed as rows with no cells', function (): void {
     expect(itemNames($result))->toBe(['A', 'B'])
         ->and($result['items'][1]->valuesFor('count'))->toBe(['3'])
         ->and($result['items'][0]->values)->toBe([]);
+});
+
+it('reads keyed cells in order', function (): void {
+    // Cells keyed the way a stored field can arrive
+    $result = new ItemParser()->parse([
+        ['cells' => ['a' => 'Name', 'b' => 'Campus']],
+        ['cells' => [5 => 'A', 9 => 'North']],
+    ]);
+
+    // Expect the cells read by position
+    expect(itemNames($result))->toBe(['A'])
+        ->and($result['items'][0]->valuesFor('campus'))->toBe(['North']);
 });
 
 it('reads a keyed list of rows in order', function (): void {

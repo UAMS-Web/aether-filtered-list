@@ -25,15 +25,33 @@ final readonly class ItemParser
      *
      * @param  int  $filterMaxLength  A column holding a value this long or longer is not a filter by default.
      * @param  int  $filterMaxChoices  A column with more distinct values than this is not a filter by default.
-     * @param  list<string>  $yesValues  Cell values, lowercased, that mean yes.
-     * @param  list<string>  $noValues  Cell values, lowercased, that mean no.
+     * @param  list<string>  $yesValues  Cell values that mean yes, compared without regard to case.
+     * @param  list<string>  $noValues  Cell values that mean no, compared without regard to case.
      */
     public function __construct(
         public int $filterMaxLength = 40,
         public int $filterMaxChoices = 12,
-        public array $yesValues = ['yes', 'y', 'x', 'true', '1'],
-        public array $noValues = ['no', 'n', 'false', '0'],
-    ) {}
+        array $yesValues = ['yes', 'y', 'x', 'true', '1'],
+        array $noValues = ['no', 'n', 'false', '0'],
+    ) {
+        // Hold the spellings lowercased, the form cells are compared in
+        $this->yesValues = array_map(mb_strtolower(...), $yesValues);
+        $this->noValues = array_map(mb_strtolower(...), $noValues);
+    }
+
+    /**
+     * Cell values, lowercased, that mean yes.
+     *
+     * @var list<string>
+     */
+    public array $yesValues;
+
+    /**
+     * Cell values, lowercased, that mean no.
+     *
+     * @var list<string>
+     */
+    public array $noValues;
 
     /**
      * Create a parser from the add-on's `filtered-list` config array.
@@ -98,11 +116,11 @@ final readonly class ItemParser
         $body = array_slice($cells, 1);
         $columns = $this->columns($cells[0], $body, $roles);
 
-        // Find the column holding each role; a single role is held by one column at most
+        // Find the column holding each single role, which columns() leaves with one column at most
         $byRole = [];
 
         foreach ($columns as $column) {
-            $byRole[$column->role] ??= $column;
+            $byRole[$column->role] = $column;
         }
 
         if (! isset($byRole[Column::NAME])) {
@@ -159,7 +177,7 @@ final readonly class ItemParser
         }
 
         // An empty column is a fact
-        $filled = array_values(array_filter($cells, static fn (string $cell): bool => $cell !== ''));
+        $filled = array_filter($cells, static fn (string $cell): bool => $cell !== '');
 
         if ($filled === []) {
             return Column::FACT;
@@ -186,8 +204,10 @@ final readonly class ItemParser
     /**
      * Every column with its key, label and role.
      *
-     * Keys are unique: a repeated header gets "-2", "-3" after the first. A blank
-     * header gets "column-N".
+     * Keys are unique: a repeated header gets "-2", "-3" after the first. A header
+     * with no letter or digit gets the key "column-N", and a blank one the label
+     * "Column N". A repeated header suggests the same role as the first, so a
+     * second column with a single role's header is shown as a fact.
      *
      * A role only one column may hold goes to the first column an editor gave it,
      * else to the first column whose header or values suggest it. Any other column
@@ -211,6 +231,9 @@ final readonly class ItemParser
 
             if ($base === '') {
                 $base = 'column-'.($index + 1);
+            }
+
+            if ($label === '') {
                 $label = 'Column '.($index + 1);
             }
 
@@ -220,7 +243,7 @@ final readonly class ItemParser
             // Take the editor's choice when it names a real role, and work out the suggestion
             $chosen = $roles[$key] ?? null;
             $chosen = is_string($chosen) && in_array($chosen, Column::roles(), true) ? $chosen : null;
-            $suggested = $this->defaultRole($key, array_map(static fn (array $row): string => self::plain($row[$index] ?? ''), $body));
+            $suggested = $this->defaultRole($base, array_map(static fn (array $row): string => self::plain($row[$index] ?? ''), $body));
 
             // An editor's choice claims its role now, before any suggested role can
             if ($chosen !== null) {
@@ -308,7 +331,7 @@ final readonly class ItemParser
     }
 
     /**
-     * A list of spellings from config, lowercased, or null when the value is not a list of strings.
+     * A list of spellings from config, or null when the value is not a list of strings.
      *
      * @param  mixed  $value  The config value.
      * @return list<string>|null The spellings.
@@ -326,21 +349,25 @@ final readonly class ItemParser
                 return null;
             }
 
-            $spellings[] = mb_strtolower($spelling);
+            $spellings[] = $spelling;
         }
 
         return $spellings;
     }
 
     /**
-     * Plain text: tags stripped, entities decoded, whitespace collapsed.
+     * Plain text: tags and comments stripped, entities decoded, whitespace collapsed.
+     *
+     * Only a real tag is stripped (a `<` and a letter or `/`, up to a `>`), so text an
+     * editor typed such as "Ages <18" survives, which `strip_tags()` would cut off.
      *
      * @param  string  $value  The cell.
      * @return string The plain text.
      */
     private static function plain(string $value): string
     {
-        $text = html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $stripped = (string) preg_replace('/<!--.*?-->|<\/?[a-z][a-z0-9-]*(?:\s[^<>]*)?\/?>/is', '', $value);
+        $text = html_entity_decode($stripped, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
         return trim((string) preg_replace('/\s+/u', ' ', $text));
     }
@@ -372,15 +399,16 @@ final readonly class ItemParser
      */
     private static function url(string $value): string
     {
-        // Prefer a link's href over its text
-        if (preg_match('/<a\s[^>]*href\s*=\s*(["\'])(.*?)\1/i', $value, $match) === 1) {
-            $value = $match[2];
+        // Prefer a link's href, quoted or not, over its text
+        if (preg_match('/<a\s(?:[^>]*?\s)?href\s*=\s*(?:(["\'])(.*?)\1|([^\s"\'>]+))/is', $value, $match) === 1) {
+            $value = $match[3] ?? $match[2];
         }
 
-        // Keep only an http(s) or site-relative address
+        // Keep only an http(s) or site-relative address; a second slash or a backslash
+        // after the first would send a browser to another host
         $url = self::plain($value);
 
-        return preg_match('#^(https?://|/(?!/))#i', $url) === 1 ? $url : '';
+        return preg_match('#^(https?://|/(?![/\\\\]))#i', $url) === 1 ? $url : '';
     }
 }
 
