@@ -102,12 +102,11 @@ class ServiceProvider extends AddonServiceProvider
      */
     public static function registerWithPageBuilder(BlockRegistry $registry): void
     {
-        // The Filtered List block, in the page builder's Interactive group
+        // The Filtered List block, in the page builder's Interactive group, the registry's default
         $registry->registerBlock(self::BLOCK, 'aether-filtered-list::'.self::BLOCK, [
             'display' => 'Filtered List',
             'instructions' => 'A searchable, filterable list of cards, a compact list or a sortable table, read from a table entry',
             'icon' => 'filter',
-            'group' => 'interactive',
         ]);
     }
 
