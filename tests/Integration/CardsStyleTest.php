@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\View;
 use Statamic\Auth\File\User as StatamicUser;
 use Statamic\Facades\User;
 use Statamic\Fields\Value;
+use UAMSWeb\Aether\FilteredList\ServiceProvider;
 use UAMSWeb\Aether\FilteredList\Tags\FilteredList;
 
 /**
@@ -289,11 +290,14 @@ it('renders cell markup as text', function (): void {
     serveEntries(['t1' => tableEntry('t1', $rows)]);
     $html = renderCards();
 
-    // Expect the decoded markup escaped, and the live tag gone
+    // Expect the decoded markup escaped, the live tag gone, and the block's own script the only one
+    $scripts = cardsDocument($html)->querySelectorAll('script');
     expect($html)->toContain('&lt;script&gt;alert(1)&lt;/script&gt;')
         ->not->toContain('<script>')
         ->not->toContain('<img')
-        ->and(cardsDocument($html)->querySelectorAll('script, img')->length)->toBe(0);
+        ->and(cardsDocument($html)->querySelectorAll('img')->length)->toBe(0)
+        ->and($scripts->length)->toBe(1)
+        ->and($scripts->item(0)?->getAttribute('src'))->toBe(ServiceProvider::scriptUrl());
 });
 
 it('shows a person who can use the Control Panel why the block cannot render, and visitors nothing', function (array $values, string $notice): void {

@@ -137,6 +137,7 @@ final class FilteredList extends Tags
         $view = view($name, [
             'id' => 'filtered-list-'.self::$rendered,
             'heading' => $this->text('block_heading'),
+            'script' => ServiceProvider::scriptUrl(),
             'cards' => $cards,
             'groups' => $groups,
             'plural' => $plural,

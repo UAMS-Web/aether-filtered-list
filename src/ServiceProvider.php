@@ -17,8 +17,8 @@ use UAMSWeb\Aether\PageBuilder\BlockRegistry;
  * namespace, the package name without its vendor, serves `resources/fieldsets/`
  * as `aether-filtered-list::<handle>`, and finds the `Fieldtypes` classes by
  * itself. `bootAddon()` also serves the block's view under the name the page
- * builder's templates call, and registers the Filtered List block with the page
- * builder.
+ * builder's templates call, offers the block's front-end script for publishing,
+ * and registers the Filtered List block with the page builder.
  */
 class ServiceProvider extends AddonServiceProvider
 {
@@ -37,6 +37,17 @@ class ServiceProvider extends AddonServiceProvider
      * fieldset's handle and the name of its view.
      */
     public const string BLOCK = 'uamsweb_block_filtered_list';
+
+    /**
+     * The block's front-end script, relative to the host's public directory once published.
+     */
+    public const string SCRIPT = 'vendor/aether-filtered-list/frontend/filtered-list.js';
+
+    /**
+     * The tag the add-on's built files publish under: its Statamic slug, which `statamic:install`
+     * publishes after a `composer update`.
+     */
+    public const string ASSETS_TAG = 'aether-filtered-list';
 
     /**
      * The collection the block reads tables from when the config names none.
@@ -87,6 +98,12 @@ class ServiceProvider extends AddonServiceProvider
             self::configPath() => config_path(self::CONFIG_KEY.'.php'),
         ], self::CONFIG_TAG);
 
+        // Offer the block's script for publishing to the host's public directory, under the tag
+        // that publishes the add-on's other built assets
+        $this->publishes([
+            self::frontendPath() => public_path(dirname(self::SCRIPT)),
+        ], self::ASSETS_TAG);
+
         // Serve the block's view under the name the page builder's templates call, after the
         // host's views: a host that carries its own copy keeps it
         View::addLocation(__DIR__.'/../resources/views');
@@ -128,5 +145,26 @@ class ServiceProvider extends AddonServiceProvider
     public static function configPath(): string
     {
         return __DIR__.'/../config/'.self::CONFIG_KEY.'.php';
+    }
+
+    /**
+     * The directory holding the built front-end script, which `vite.frontend.config.js` writes.
+     */
+    public static function frontendPath(): string
+    {
+        return __DIR__.'/../resources/dist/frontend';
+    }
+
+    /**
+     * The URL of the published front-end script, with a version taken from its contents so a
+     * browser fetches it again after an update.
+     */
+    public static function scriptUrl(): string
+    {
+        // hash_file() returns false only when the file cannot be read, and the built script ships with the add-on, so the cast is for the type alone
+        // @pest-mutate-ignore: RemoveStringCast
+        $hash = (string) hash_file('xxh32', self::frontendPath().'/'.basename(self::SCRIPT));
+
+        return asset(self::SCRIPT).'?v='.$hash;
     }
 }

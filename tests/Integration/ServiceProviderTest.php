@@ -25,6 +25,26 @@ it('publishes its config file to config/filtered-list.php under the tag the READ
         ->and(array_values($paths))->toBe([config_path('filtered-list.php')]);
 });
 
+it('publishes the built script to public/vendor/aether-filtered-list/frontend under the add-on’s own tag', function (): void {
+    // Read the paths published under the tag the host's install publishes
+    $paths = ServiceProvider::pathsToPublish(null, 'aether-filtered-list');
+    expect(Addon::get('uams-web/aether-filtered-list')->slug())->toBe(ServiceProvider::ASSETS_TAG);
+    $frontend = array_filter($paths, static fn (mixed $to): bool => is_string($to) && str_ends_with(str_replace('\\', '/', $to), '/frontend'));
+
+    // Expect the built directory, holding the script, to publish beside the add-on's other assets
+    expect(array_map(realpath(...), array_keys($frontend)))->toBe([realpath(__DIR__.'/../../resources/dist/frontend')])
+        ->and(array_values($frontend))->toBe([public_path('vendor/aether-filtered-list/frontend')])
+        ->and(is_file(ServiceProvider::frontendPath().'/filtered-list.js'))->toBeTrue();
+});
+
+it('versions the script URL by the built file’s contents', function (): void {
+    // Read the URL and the hash of the built file
+    $hash = hash_file('xxh32', ServiceProvider::frontendPath().'/filtered-list.js');
+
+    // Expect the published path with the hash as its version
+    expect(ServiceProvider::scriptUrl())->toBe(asset('vendor/aether-filtered-list/frontend/filtered-list.js').'?v='.$hash);
+});
+
 it('merges the config defaults under the filtered-list key', function (): void {
     // Expect every shipped default under the key
     expect(config('filtered-list'))->toBe([

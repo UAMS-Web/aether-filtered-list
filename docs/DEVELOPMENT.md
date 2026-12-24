@@ -56,6 +56,22 @@ Then request `/cp/addons` as a super user, in a browser or in process, and confi
 
 `npm run build` writes the production build to `resources/dist`, which is committed. In the host, `php artisan vendor:publish --tag=aether-filtered-list --force` copies `resources/dist/build` to `public/vendor/aether-filtered-list/build`, and `statamic:install` does the same after a `composer update`. After publishing, the `/cp/addons` page references the built `cp-<hash>.js` and `cp-<hash>.css` under `/vendor/aether-filtered-list/build/assets/`. `npm ci` needs `vendor/statamic/cms`, because `@statamic/cms` is a `file:` link into it, so run `composer install` first.
 
+## The block's script
+
+`resources/js/frontend/filtered-list.js` searches and filters the cards and opens their details windows; the rules it applies are in `filter.js` beside it. `vite.frontend.config.js` builds both into `resources/dist/frontend/filtered-list.js`, which `npm run build` writes and which is committed. The provider publishes that directory under the `aether-filtered-list` tag, and the block's markup loads it with `<script type="module">`, so the browser runs it once however many blocks a page holds.
+
+Three suites check it:
+
+- `tests/Markup/filter.test.js` covers the search and filter rules, and `tests/Markup/filtered-list.test.js` runs the script over the saved page in jsdom (`npm run test:scripts`).
+- `tests/Browser/cards.spec.js` runs the built script over the same page in Chromium with Playwright: the details window's focus, Tab, Escape and focus return, the count and focus while filtering, two blocks at once, and the page with the script blocked. It serves the page and the script by request routing, so it starts no server. Run `npm run build` first, then:
+
+```bash
+npx playwright install chromium   # once per machine
+npm run test:browser
+```
+
+The shared chain's `browser-tests` job runs `npm run test:browser` on Linux on every pull request.
+
 ## The accessibility check
 
 `tests/Markup/cards.a11y.test.js` runs [axe-core](https://github.com/dequelabs/axe-core) under Vitest (`npm run test:scripts`) against `tests/Fixtures/a11y/cards.html`, a page holding two rendered Filtered List blocks. It checks the page as served and as the block's script will leave it, with the filter form shown and a details window open. Color contrast is not checked there, because jsdom draws nothing.
