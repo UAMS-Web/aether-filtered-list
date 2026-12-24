@@ -135,14 +135,15 @@ it('keeps the spelling used most, or the first used equally, and a numeric spell
 });
 
 it('summarizes an item for the compact list as its group, then each fact’s values, between bars', function (): void {
-    // Summarize an item with a group, facts and options, and one with none of them
+    // Summarize an item with a group, facts and options, one with none of them, and one with a fact but no group
     $summary = CardsView::summary(viewItems()[0], viewColumns(), 'Schedule');
     $bare = CardsView::summary(new Item(name: 'D'), viewColumns(), 'Schedule');
 
-    // Expect the group, the length, the options and the format in column order, and nothing for the bare item
+    // Expect the group, the length, the options and the format in column order, nothing for the bare item, and no empty group before the lone fact
     expect($summary)->toBe('Nursing | 2 years | Evening, Weekend | Online, Item 10')
         ->and($bare)->toBe('')
-        ->and(CardsView::summary(viewItems()[2], viewColumns(), 'Schedule'))->toBe('Medicine | Online');
+        ->and(CardsView::summary(viewItems()[2], viewColumns(), 'Schedule'))->toBe('Medicine | Online')
+        ->and(CardsView::summary(new Item(name: 'E', values: ['length' => ['3 years']]), viewColumns(), 'Schedule'))->toBe('3 years');
 });
 
 it('gives the table a column per group, subgroup, filter and fact, and the options once, in column order', function (): void {
