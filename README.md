@@ -40,7 +40,7 @@ The settings are read under the `filtered-list` key, and publishing writes them 
 
 With the add-on installed, the page builder's picker offers **Filtered List** in its Interactive group, under the handle `uamsweb_block_filtered_list`. Its fields are served as the fieldset `aether-filtered-list::uamsweb_block_filtered_list`, and the host's templates render it through `partial:page_builder/uamsweb_block_filtered_list`, which a view of the same name in the host's `resources/views` overrides.
 
-The table field offers only entries of the collection `source_collection` names. To turn the block off without removing the add-on, list its handle in the page builder's config:
+The table field offers only entries of the collection `source_collection` names. Once a table is chosen, the **Column Roles** field lists its columns, each with the role its header and values suggest, and an editor can change any of them. Only the roles an editor changes are stored, keyed by the column's normalized header, so a column added to the table later takes its suggested role. The field reads the columns from the Control Panel route `filtered-list/tables/{table}/columns`, which answers to a user who can edit that table entry. To turn the block off without removing the add-on, list its handle in the page builder's config:
 
 ```php
 // config/aether-page-builder.php

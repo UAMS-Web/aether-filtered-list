@@ -95,6 +95,28 @@ final readonly class Column
     }
 
     /**
+     * Every role with the label the editor sees, in the order roles() lists them.
+     *
+     * @return array<string, string> The labels, keyed by role handle.
+     */
+    public static function labels(): array
+    {
+        return [
+            self::NAME => 'Name',
+            self::SUBTITLE => 'Subtitle',
+            self::GROUP => 'Group',
+            self::SUBGROUP => 'Subgroup',
+            self::FILTER => 'Filter',
+            self::FACT => 'Fact',
+            self::OPTION => 'Yes/no option',
+            self::DESCRIPTION => 'Description',
+            self::URL => 'Page link',
+            self::KEYWORDS => 'Search keywords',
+            self::HIDDEN => 'Do not use',
+        ];
+    }
+
+    /**
      * The roles one column at most can hold. A second column given one of these is shown as a fact instead.
      *
      * @return list<string> The role handles.

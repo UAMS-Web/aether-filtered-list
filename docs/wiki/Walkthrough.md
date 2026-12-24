@@ -8,7 +8,7 @@ Edit a page in the Control Panel, open its page builder field, and choose **Filt
 
 ## 2. Choose the table and name the list
 
-Pick the table entry in **Table**; the field offers only entries of the configured collection, and holds one. Fill in **Block Heading**, which is required and always shown as a level-two heading unless **Hide the block heading?** is on. Leave **Display Style** at **Cards with filters**, or choose **Compact list** or **Sortable table**.
+Pick the table entry in **Table**; the field offers only entries of the configured collection, and holds one. **Column Roles** then lists the table's columns, each with the role its header and values suggest; change a role only where the suggestion is wrong, and **Reset** puts it back. A notice appears when the table has no header row or no column holds the Name role. Fill in **Block Heading**, which is required and always shown as a level-two heading unless **Hide the block heading?** is on. Leave **Display Style** at **Cards with filters**, or choose **Compact list** or **Sortable table**.
 
 ## 3. Save and view the page
 
