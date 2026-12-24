@@ -24,19 +24,9 @@ fields:
   -
     handle: display_style
     field:
-      type: select
+      type: filtered_list_style
       display: 'Display Style'
       instructions: 'How the list is shown. A sortable table shows as stacked rows in a narrow content column, so set Content Width to Wide for a side-by-side table.'
-      options:
-        -
-          key: cards
-          value: 'Cards with filters'
-        -
-          key: list
-          value: 'Compact list'
-        -
-          key: table
-          value: 'Sortable table'
       default: cards
       replicator_preview: false
       localizable: false

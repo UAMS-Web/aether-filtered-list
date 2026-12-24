@@ -6,6 +6,7 @@ namespace UAMSWeb\Aether\FilteredList;
 
 use Illuminate\Support\Facades\View;
 use Statamic\Providers\AddonServiceProvider;
+use UAMSWeb\Aether\FilteredList\Display\StyleRegistry;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 
 /**
@@ -81,7 +82,8 @@ class ServiceProvider extends AddonServiceProvider
     ];
 
     /**
-     * Merge the config defaults under the `filtered-list` key.
+     * Merge the config defaults under the `filtered-list` key, and bind the display style
+     * registry.
      *
      * Statamic merges an add-on's config only from a file named after the
      * package handle, `aether-filtered-list`; this add-on uses the shorter
@@ -91,6 +93,9 @@ class ServiceProvider extends AddonServiceProvider
     {
         // Merge the defaults; the host's own keys win
         $this->mergeConfigFrom(self::configPath(), self::CONFIG_KEY);
+
+        // Hold one registry of display styles, which another add-on's provider adds to
+        $this->app->singleton(StyleRegistry::class);
     }
 
     /**

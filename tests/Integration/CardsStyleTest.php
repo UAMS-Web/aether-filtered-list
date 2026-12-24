@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\View;
 use Statamic\Auth\File\User as StatamicUser;
 use Statamic\Facades\User;
 use Statamic\Fields\Value;
+use UAMSWeb\Aether\FilteredList\Display\StyleRegistry;
+use UAMSWeb\Aether\FilteredList\Fieldtypes\FilteredListStyle;
 use UAMSWeb\Aether\FilteredList\ServiceProvider;
 use UAMSWeb\Aether\FilteredList\Tags\FilteredList;
 
@@ -550,6 +552,61 @@ it('names the table’s first column with the block’s singular noun, capitaliz
     'a noun starting with an accented letter' => [['item_singular' => 'école', 'item_plural' => 'écoles'], 'École'],
 ]);
 
+it('offers a style another add-on registers in the select, and renders it through its view inside the block', function (): void {
+    // Register a style whose view lives in a fixture namespace, as another add-on's provider would
+    View::addNamespace('fl-test', __DIR__.'/../Fixtures/views');
+    app(StyleRegistry::class)->register('gallery', 'Photo gallery', 'fl-test::gallery');
+
+    // Read the select's options, then render the block in the style
+    $options = new ReflectionMethod(FilteredListStyle::class, 'getOptions')->invoke(new FilteredListStyle);
+    if (! is_array($options)) {
+        throw new RuntimeException('The display style fieldtype gave no options.');
+    }
+
+    $document = cardsDocument(renderCards(['display_style' => 'gallery']));
+    $cards = cardsDocument(renderCards());
+    $attributes = static fn (HTMLDocument $page): array => array_map(
+        static fn (Element $item): ?string => $item->getAttribute('data-search'),
+        iterator_to_array($page->querySelectorAll('[data-fl-card]')),
+    );
+
+    // Expect the style last in the select, and its view's items inside the block, after the form, with the same filter attributes
+    expect(array_column($options, 'label', 'value'))->toBe(['cards' => 'Cards with filters', 'list' => 'Compact list', 'table' => 'Sortable table', 'gallery' => 'Photo gallery'])
+        ->and($document->querySelector('[data-filtered-list]')?->getAttribute('class'))->toBe('uamsweb-filtered-list uamsweb-filtered-list--gallery')
+        ->and(texts($document, '[data-filtered-list] [data-fl-filters] ~ .test-gallery figcaption'))->toBe([
+            'Medicine: College of Medicine | On campus | 4 years',
+            'Nursing: College of Nursing | On campus, Online | 4 years | Evening Classes, Part Time',
+            'Pharmacy: College of Pharmacy | On campus | 4 years | Part Time',
+        ])
+        ->and($attributes($document))->toBe($attributes($cards))
+        ->and($document->querySelector('.uamsweb-filtered-list__card'))->toBeNull();
+});
+
+it('renders a registered style whose view is missing as cards', function (): void {
+    // Register a style whose view does not exist
+    app(StyleRegistry::class)->register('gallery', 'Photo gallery', 'fl-missing::gallery');
+
+    // Render the block in the style
+    $document = cardsDocument(renderCards(['display_style' => 'gallery']));
+
+    // Expect the cards style
+    expect($document->querySelector('[data-filtered-list]')?->getAttribute('class'))->toBe('uamsweb-filtered-list uamsweb-filtered-list--cards')
+        ->and($document->querySelectorAll('li.uamsweb-filtered-list__card')->length)->toBe(3);
+});
+
+it('renders a built-in style another add-on replaced through the replacing view', function (): void {
+    // Replace the compact list with the fixture view
+    View::addNamespace('fl-test', __DIR__.'/../Fixtures/views');
+    app(StyleRegistry::class)->register('list', 'Plain list', 'fl-test::gallery');
+
+    // Render the block in the list style
+    $document = cardsDocument(renderCards(['display_style' => 'list']));
+
+    // Expect the replacing view's items, not the list rows
+    expect($document->querySelectorAll('.test-gallery figure[data-fl-card]')->length)->toBe(3)
+        ->and($document->querySelector('.uamsweb-filtered-list__row'))->toBeNull();
+});
+
 it('matches the page the accessibility check reads', function (string $style): void {
     // Start the block count where a new request starts it, so the blocks are numbered from one
     $rendered = new ReflectionProperty(FilteredList::class, 'rendered');
@@ -574,6 +631,6 @@ it('matches the page the accessibility check reads', function (string $style): v
     expect(is_file($path))->toBeTrue("tests/Fixtures/a11y/{$style}.html is missing: run this test with A11Y_FIXTURE_WRITE=1.")
         ->and(str_replace("\r\n", "\n", (string) file_get_contents($path)))
         ->toBe($page, "tests/Fixtures/a11y/{$style}.html is stale: run this test with A11Y_FIXTURE_WRITE=1 and commit the result.");
-})->with(FilteredList::STYLES);
+})->with(['cards', 'list', 'table']);
 
 // cspell:ignore programname eveningclasses parttime pageurl

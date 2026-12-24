@@ -4,7 +4,8 @@
 
     Rendered by the `filtered_list` tag inside the block's page builder wrapper, which carries the level-two heading.
     Blade escapes every value printed here; every cell is plain text. The style's own view (`filtered_list.cards`,
-    `filtered_list.list` or `filtered_list.table`) renders the items, each carrying `data-fl-card` and the
+    `filtered_list.list`, `filtered_list.table`, or the view another add-on registered on the `StyleRegistry`) renders
+    the items, each carrying `data-fl-card` and the
     `data-search` and `data-fl-g-<group>` attributes the script filters by, so search and filters work the same in
     every style.
 
@@ -14,7 +15,7 @@
     The script and the stylesheet are loaded from here, so only a page with the block requests them; a module and a
     stylesheet load once however many blocks the page holds. The stylesheet comes first, so the items render styled.
 
-    Variables: $id, $heading, $style, $script, $stylesheet, $cards, $headers, $nameHeader, $groups, $plural,
+    Variables: $id, $heading, $style, $styleView, $script, $stylesheet, $cards, $headers, $nameHeader, $groups, $plural,
     $showFilters, $filtersWidth, $count, $strings (from UAMSWeb\Aether\FilteredList\Tags\FilteredList).
 --}}
 <div class="uamsweb-filtered-list uamsweb-filtered-list--{{ $style }}" id="{{ $id }}" data-filtered-list data-strings="{{ json_encode($strings) }}">
@@ -61,7 +62,7 @@
 
     <p class="uamsweb-filtered-list__status" role="status" data-fl-status>{{ $count }}</p>
 
-    @include('filtered_list.'.$style)
+    @include($styleView)
 
     <div class="uamsweb-filtered-list__empty" data-fl-empty hidden>
         @if ($groups === [])

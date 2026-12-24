@@ -8,6 +8,7 @@
 **Guides**
 
 - [Turn the block off](Turn-the-block-off.md)
+- [Register a display style](Register-a-display-style.md)
 
 **Troubleshooting**
 
