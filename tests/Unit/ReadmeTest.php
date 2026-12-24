@@ -82,11 +82,32 @@ it('links the files it points readers to, and they exist', function (): void {
     }
 });
 
-it('passes mutate: false and mutate-ignore: true in the ci.yml call until the add-on has code a mutator changes', function (): void {
+it('runs the mutation pass in the ci.yml call, now that the add-on has code a mutator changes', function (): void {
     // Read the workflow, so a change to the call there fails here
     $workflow = (string) file_get_contents(dirname(__DIR__, 2).'/.github/workflows/ci.yml');
 
-    // Expect the call to turn the mutation pass off and keep the annotation audit on
-    expect($workflow)->toContain('mutate: false')
-        ->and($workflow)->toContain('mutate-ignore: true');
+    // Expect no input turning the mutation pass off
+    expect($workflow)->not->toContain('mutate: false');
+});
+
+it('states the page builder floor that composer.json requires', function (): void {
+    // Read the lower bound of the page builder constraint
+    preg_match('/>=\s*(\d+\.\d+)/', readmeComposerManifest()['require']['uams-web/aether-page-builder'], $matches);
+    $floor = $matches[1] ?? '';
+
+    // Expect a floor, and the README to state it
+    expect($floor)->not->toBe('')
+        ->and(readmeText())->toContain('(`uams-web/aether-page-builder`) '.$floor.' or later');
+});
+
+it('lists every config key the add-on ships', function (): void {
+    // Read the shipped defaults
+    /** @var array<string, mixed> $config */
+    $config = require dirname(__DIR__, 2).'/config/filtered-list.php';
+
+    // Expect a table row for each key
+    expect($config)->not->toBeEmpty();
+    foreach (array_keys($config) as $key) {
+        expect(readmeText())->toContain('| `'.$key.'` |');
+    }
 });
