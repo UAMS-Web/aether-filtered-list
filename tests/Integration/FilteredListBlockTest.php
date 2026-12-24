@@ -137,6 +137,8 @@ function blockErrors(array $values): array
     return [];
 }
 
+// The registry keys its entries by handle, so a block cannot appear twice; these tests show it is present once,
+// in the right group, and a repeated registration of the same fieldset cannot add a second copy.
 it('lists Filtered List once in the picker, in the Interactive group', function (): void {
     // Read the picker's groups
     $groups = pickerGroups();
@@ -160,14 +162,20 @@ it('registers the block once on the page builder registry at boot', function ():
         ->and(count($handles))->toBeGreaterThan(1);
 });
 
-it('leaves the block out of a picker whose registry the add-on did not fill', function (): void {
+it('adds the block to a registry only through its own registration', function (): void {
     // A registry holding only the blocks the page builder ships, as a host without this add-on has
     $registry = new BlockRegistry;
     DefaultRegistrations::register($registry);
+    $without = $registry->handles(BlockRegistry::BLOCK);
 
-    // Expect the page builder's blocks and not this one
-    expect($registry->handles(BlockRegistry::BLOCK))->not->toBeEmpty()
-        ->not->toContain(ServiceProvider::BLOCK);
+    // This add-on's registration, run twice as a second boot would
+    ServiceProvider::registerWithPageBuilder($registry);
+    ServiceProvider::registerWithPageBuilder($registry);
+
+    // Expect the block absent before, then present once in the Interactive group
+    expect($without)->not->toBeEmpty()->not->toContain(ServiceProvider::BLOCK)
+        ->and(array_count_values($registry->handles(BlockRegistry::BLOCK))[ServiceProvider::BLOCK] ?? 0)->toBe(1)
+        ->and(array_keys((array) data_get($registry->grouped(BlockRegistry::BLOCK), 'interactive.sets')))->toContain(ServiceProvider::BLOCK);
 });
 
 it('drops the block from the picker when the page builder config turns it off', function (): void {
@@ -261,6 +269,16 @@ it('asks for the button text and URL only with a link to more', function (): voi
     // Expect the button fields required with the link on, the introduction never, and nothing with it off
     expect(array_keys(blockErrors([...$base, ...$shown, 'more_query' => true])))->toEqualCanonicalizing(['more_button_text', 'more_button_url'])
         ->and(blockErrors($base))->toBe([]);
+});
+
+it('stores one table entry, chosen from existing entries', function (): void {
+    // The table field
+    $table = blockFieldset()->field('table');
+
+    // Expect one entry at most, with no entry created from the field, and two rejected
+    expect($table?->get('max_items'))->toBe(1)
+        ->and($table?->get('create'))->toBeFalse()
+        ->and(array_keys(blockErrors([...blockDefaults(), 'table' => ['a', 'b'], 'block_heading' => 'Programs'])))->toBe(['table']);
 });
 
 it('limits the table field to the collection the config names', function (): void {
