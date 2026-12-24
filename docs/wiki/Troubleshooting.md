@@ -16,15 +16,15 @@ A person signed in to the Control Panel sees one of these in place of the block:
 | The Filtered List block’s table has no name column. Choose the column that holds the names under Column Roles. | No column holds the Name role, or the table has no rows. | Set a column to **Name** under **Column Roles**. |
 | The Filtered List block needs a heading. | **Block Heading** is empty, as content imported without one can be. | Fill in **Block Heading**. |
 
-## The cards show as a plain list
+## The block shows unstyled
 
-**Cause:** the block's stylesheet was not published to the host, or the browser cannot load it. The list still works: the search, filters and details windows run without it.
+**Cause:** the block's stylesheet was not published to the host, or the browser cannot load it. The cards, list or table show as plain text, and the table does not stack on a narrow screen; the search, filters, details windows and table sorting still run without it.
 
 **Fix:** run `php artisan vendor:publish --tag=aether-filtered-list --force` on the host, and confirm that `/vendor/aether-filtered-list/frontend/filtered-list.css` loads.
 
 ## The search box and filters do not appear
 
-**Cause:** the block's script was not published to the host, or the browser cannot load it. The cards still show, each with its description and link.
+**Cause:** the block's script was not published to the host, or the browser cannot load it. Every item still shows, with its description and link, and the table's headers show as plain text with no sort buttons.
 
 **Fix:** run `php artisan vendor:publish --tag=aether-filtered-list --force` on the host, and confirm that `/vendor/aether-filtered-list/frontend/filtered-list.js` loads.
 
