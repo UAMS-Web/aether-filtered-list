@@ -191,6 +191,7 @@ it('serves the fieldset under its namespace with the stored field handles', func
     // Expect the handles the block stores, in order
     expect(blockFieldset()->fields()->all()->keys()->all())->toBe([
         'table',
+        'column_roles',
         'display_style',
         'item_singular',
         'item_plural',
@@ -215,7 +216,7 @@ it('gives every field a type and instructions with no em dash', function (): voi
     $fields = blockFieldset()->fields()->all()->all();
 
     // Expect each imported field to resolve, and each to carry instructions in house style
-    expect($fields)->toHaveCount(17);
+    expect($fields)->toHaveCount(18);
     foreach ($fields as $handle => $field) {
         $instructions = $field instanceof Field ? $field->get('instructions') : null;
         expect($field)->toBeInstanceOf(Field::class)

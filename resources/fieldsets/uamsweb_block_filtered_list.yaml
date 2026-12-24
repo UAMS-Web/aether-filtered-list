@@ -13,6 +13,15 @@ fields:
       validate:
         - required
   -
+    handle: column_roles
+    field:
+      type: filtered_list_columns
+      display: 'Column Roles'
+      instructions: 'The role each column of the chosen table plays. Each starts at the role its header and values suggest; change one only where the suggestion is wrong. A column added to the table later takes its suggested role.'
+      source_field: table
+      replicator_preview: false
+      localizable: false
+  -
     handle: display_style
     field:
       type: select

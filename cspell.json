@@ -39,6 +39,8 @@
         "public/vendor/**",
         "build/**",
         "dist/**",
+        // The Control Panel build `npm run build` writes and the add-on ships: minified, and checked at its sources in resources/js/.
+        "resources/dist/**",
         "storage/**",
         "bootstrap/cache/**",
         "**/*.lock",
