@@ -134,7 +134,6 @@ final class FilteredList extends Tags
             'heading' => $this->text('block_heading'),
             'cards' => $cards,
             'groups' => $groups,
-            'singular' => $singular,
             'plural' => $plural,
             'showFilters' => $this->raw('show_filters', true) !== false && $total > 1,
             'filtersWidth' => $filtersWidth,
@@ -159,8 +158,8 @@ final class FilteredList extends Tags
         $value = $this->context->get('table');
         $value = $value instanceof Value ? $value->raw() : $value;
 
-        // An augmented value: a query or a collection of entries, either answering first(), or the entry itself
-        if (is_object($value) && ! $value instanceof Entry && method_exists($value, 'first')) {
+        // An augmented value: a query or a collection of entries, both answering first(), or the entry itself
+        if (is_object($value) && method_exists($value, 'first')) {
             $value = $value->first();
         }
 

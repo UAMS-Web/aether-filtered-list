@@ -9,7 +9,7 @@
     `data-search` and `data-fl-g-<group>` attributes, hides each card's inline details, and shows the name button
     that opens the card's `<dialog>`.
 
-    Variables: $id, $heading, $cards, $groups, $singular, $plural, $showFilters, $filtersWidth, $count, $strings (from
+    Variables: $id, $heading, $cards, $groups, $plural, $showFilters, $filtersWidth, $count, $strings (from
     UAMSWeb\Aether\FilteredList\Tags\FilteredList).
 --}}
 <div class="uamsweb-filtered-list" id="{{ $id }}" data-filtered-list data-strings="{{ json_encode($strings) }}">

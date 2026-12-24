@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Statamic\Auth\File\User as StatamicUser;
 use Statamic\Facades\User;
+use Statamic\Fields\Value;
 use UAMSWeb\Aether\FilteredList\Tags\FilteredList;
 
 /**
@@ -322,9 +323,14 @@ it('shows a person who can use the Control Panel why the block cannot render, an
     'no heading' => [['block_heading' => ''], 'The Filtered List block needs a heading.'],
 ]);
 
-it('finds the table from an id, a list of ids or the entry itself', function (mixed $table): void {
+it('finds the table from an id, a list of ids, the entry, a collection of entries or a field value', function (mixed $table): void {
     // Render with the table in each shape a context gives it
-    $value = $table === 'entry' ? tableEntry('t1', sampleRows()) : $table;
+    $value = match ($table) {
+        'entry' => tableEntry('t1', sampleRows()),
+        'collection' => collect([tableEntry('t1', sampleRows())]),
+        'value' => new Value(['t1']),
+        default => $table,
+    };
 
     // Expect the cards
     expect(texts(cardsDocument(renderCards(['table' => $value])), '[data-fl-status]'))->toBe(['3 programs']);
@@ -332,11 +338,90 @@ it('finds the table from an id, a list of ids or the entry itself', function (mi
     'an id' => ['t1'],
     'a list of ids' => [['t1']],
     'the entry' => ['entry'],
+    'a collection of entries' => ['collection'],
+    'a field value' => ['value'],
+]);
+
+it('reads the heading and nouns from field values, and falls back to item and items when either noun is blank', function (array $values, string $count): void {
+    // Render with the given nouns
+    $document = cardsDocument(renderCards($values));
+
+    // Expect the count to use the block's nouns, or the defaults
+    expect(texts($document, '[data-fl-status]'))->toBe([$count])
+        ->and(texts($document, 'h2.module-title'))->toBe(['Degree Programs']);
+})->with([
+    'both nouns' => [['item_singular' => new Value('program'), 'item_plural' => new Value('programs'), 'block_heading' => new Value('Degree Programs')], '3 programs'],
+    'no singular' => [['item_singular' => ''], '3 items'],
+    'no plural' => [['item_plural' => ''], '3 items'],
+]);
+
+it('shows a filter with as many choices as the default limit as checkboxes, and one more as a dropdown', function (): void {
+    // Serve nine programs, one filter with eight places and one with nine years
+    $rows = [['Program Name', 'College', 'Place', 'Year']];
+    foreach (range(1, 9) as $n) {
+        $rows[] = ['Program '.$n, $n % 2 === 0 ? 'College A' : 'College B', 'Place '.min($n, 8), 'Year '.$n];
+    }
+
+    serveEntries(['t1' => tableEntry('t1', $rows)]);
+    config(['filtered-list.checkbox_max_choices' => null]);
+
+    // Render with the place and year columns as filters
+    $document = cardsDocument(renderCards(['column_roles' => ['programname' => 'name', 'college' => 'group', 'place' => 'filter', 'year' => 'filter']]));
+
+    // Expect the eight places as checkboxes and the nine years in a dropdown
+    expect($document->querySelectorAll('fieldset input[type="checkbox"]'))->toHaveCount(8)
+        ->and(texts($document, 'fieldset legend'))->toBe(['Place'])
+        ->and($document->querySelectorAll('select'))->toHaveCount(2);
+});
+
+it('reads the table from the field the config names', function (): void {
+    // Serve the table under another field, and name that field in the config
+    serveEntries(['t1' => tableEntry('t1', sampleRows(), field: 'rows')]);
+    config(['filtered-list.table_field' => 'rows']);
+
+    // Expect the cards
+    expect(texts(cardsDocument(renderCards()), '[data-fl-status]'))->toBe(['3 programs']);
+});
+
+it('applies the roles the editor chose over the suggested ones', function (): void {
+    // Render with the credential column turned from the subtitle into a fact
+    $document = cardsDocument(renderCards(['column_roles' => [...sampleRoles(), 'credential' => 'fact']]));
+
+    // Expect names without the credential
+    expect(texts($document, '[data-fl-name]'))->toBe(['Medicine', 'Nursing', 'Pharmacy']);
+});
+
+it('treats an empty table id and a heading of spaces or of another type as missing', function (array $values, string $notice): void {
+    // Render as an editor with the given values
+    signIn(true);
+
+    // Expect the notice
+    expect(texts(cardsDocument(renderCards($values)), '[data-filtered-list-notice]'))->toBe([$notice]);
+})->with([
+    'an empty table id' => [['table' => ['']], 'Choose a table in the Filtered List block.'],
+    'a heading of spaces' => [['block_heading' => '   '], 'The Filtered List block needs a heading.'],
+    'a heading that is not text' => [['block_heading' => ['Degree Programs']], 'The Filtered List block needs a heading.'],
+]);
+
+it('gives the block exactly the panel and the notice, one of them empty', function (array $values, array $state): void {
+    // Make the tag in the block's context, as Antlers does, signed in as an editor
+    signIn(true);
+    $tag = new FilteredList;
+    $tag->setProperties(['parser' => null, 'content' => '', 'context' => [...['table' => ['t1'], 'column_roles' => sampleRoles(), 'block_heading' => 'Degree Programs'], ...$values], 'params' => [], 'tag' => 'filtered_list', 'tag_method' => 'index']);
+
+    // Expect the two variables, with the panel's HTML reduced to whether it is there
+    $actual = $tag->state();
+    expect(array_keys($actual))->toBe(['filtered_list_panel', 'filtered_list_notice'])
+        ->and(array_map(static fn (string $value): string => str_starts_with($value, '<div class="uamsweb-filtered-list"') ? 'panel' : $value, $actual))->toBe($state);
+})->with([
+    'a block that renders' => [[], ['filtered_list_panel' => 'panel', 'filtered_list_notice' => '']],
+    'a block that cannot' => [['table' => []], ['filtered_list_panel' => '', 'filtered_list_notice' => 'Choose a table in the Filtered List block.']],
 ]);
 
 it('matches the page the accessibility check reads', function (): void {
-    // Number the blocks from one, as on a page that holds only these two
-    new ReflectionProperty(FilteredList::class, 'rendered')->setValue(null, 0);
+    // Start the block count where a new request starts it, so the blocks are numbered from one
+    $rendered = new ReflectionProperty(FilteredList::class, 'rendered');
+    $rendered->setValue(null, $rendered->getDefaultValue());
 
     // Render a block with checkbox filters, then one whose filters are dropdowns
     $checkboxes = renderCards();
