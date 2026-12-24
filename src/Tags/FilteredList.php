@@ -42,9 +42,11 @@ final class FilteredList extends Tags
     public const string VIEW = 'filtered_list.cards';
 
     /**
-     * How many blocks this process has rendered, so each block's element ids are unique on a page.
+     * How many blocks this process has rendered, so each block's element ids are unique on a page,
+     * or null before the first. The count starts where it is incremented rather than here, because
+     * a property's default is not an executable line and so no test is ever run against it.
      */
-    private static int $rendered = 0;
+    private static ?int $rendered = null;
 
     /**
      * Parse the pair's content with the panel or the notice.
@@ -127,10 +129,13 @@ final class FilteredList extends Tags
             ];
         }
 
+        // Number this block after the ones already rendered
+        self::$rendered = (self::$rendered ?? 0) + 1;
+
         /** @var view-string $name */
         $name = self::VIEW;
         $view = view($name, [
-            'id' => 'filtered-list-'.++self::$rendered,
+            'id' => 'filtered-list-'.self::$rendered,
             'heading' => $this->text('block_heading'),
             'cards' => $cards,
             'groups' => $groups,
