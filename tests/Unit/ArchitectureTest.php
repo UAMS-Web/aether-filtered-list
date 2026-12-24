@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use UAMSWeb\Aether\FilteredList\ServiceProvider;
 use UAMSWeb\Aether\FilteredList\Tests\Fixtures\ArchViolation;
 
 /**
@@ -24,3 +25,12 @@ arch('the add-on ships no debugging or process-ending call')
 arch('the call check sees a debugging call where one is made')
     ->expect(ArchViolation::class)
     ->toUse('var_dump');
+
+arch('the table parser makes no framework call')
+    ->expect('UAMSWeb\\Aether\\FilteredList\\Table')
+    ->not->toUse(['Illuminate', 'Statamic', 'app', 'config', 'resolve', 'collect']);
+
+// Control for the framework rule: the matcher sees a framework class where one is used
+arch('the framework check sees a framework class where one is used')
+    ->expect(ServiceProvider::class)
+    ->toUse('Statamic');
