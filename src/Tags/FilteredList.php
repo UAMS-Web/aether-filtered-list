@@ -11,6 +11,7 @@ use Statamic\Facades\User;
 use Statamic\Fields\Value;
 use Statamic\Tags\Tags;
 use UAMSWeb\Aether\FilteredList\Display\CardsView;
+use UAMSWeb\Aether\FilteredList\Display\StyleRegistry;
 use UAMSWeb\Aether\FilteredList\ServiceProvider;
 use UAMSWeb\Aether\FilteredList\Table\Column;
 use UAMSWeb\Aether\FilteredList\Table\Item;
@@ -37,9 +38,10 @@ final class FilteredList extends Tags
     protected static $handle = 'filtered_list';
 
     /**
-     * The view the panel is rendered from.
+     * The view the panel is rendered from. It includes the chosen style's own view, from the
+     * add-on's `StyleRegistry`.
      */
-    public const string VIEW = 'filtered_list.cards';
+    public const string VIEW = 'filtered_list.panel';
 
     /**
      * How many blocks this process has rendered, so each block's element ids are unique on a page,
@@ -117,13 +119,22 @@ final class FilteredList extends Tags
         $groups = CardsView::groups($parsed['items'], $parsed['columns'], $optionsLabel, $maxCheckboxes);
         $total = count($parsed['items']);
 
-        // Build each card's view
+        // Show the chosen style, or cards for one no longer registered or whose view is missing
+        $styles = app(StyleRegistry::class);
+        $style = $this->text('display_style');
+        $style = $styles->has($style) && view()->exists($styles->view($style)) ? $style : StyleRegistry::DEFAULT;
+
+        $headers = CardsView::tableHeaders($parsed['columns'], $optionsLabel);
+
+        // Build each item's view, with what every style shows of it
         $cards = [];
 
         foreach ($parsed['items'] as $index => $item) {
             $cards[] = [
                 'item' => $item,
                 'facts' => CardsView::facts($item, $parsed['columns'], $optionsLabel),
+                'summary' => CardsView::summary($item, $parsed['columns'], $optionsLabel),
+                'cells' => array_map(static fn (array $header): string => CardsView::tableCell($item, $header['key']), $headers),
                 'attributes' => CardsView::itemAttributes($item, $groups),
                 'index' => $index + 1,
             ];
@@ -137,6 +148,13 @@ final class FilteredList extends Tags
         $view = view($name, [
             'id' => 'filtered-list-'.self::$rendered,
             'heading' => $this->text('block_heading'),
+            'style' => $style,
+            'styleView' => $styles->view($style),
+            'headers' => $headers,
+            // The name column's header is the block's own noun: "Program", or "Item" when none is set
+            'nameHeader' => mb_strtoupper(mb_substr($singular, 0, 1)).mb_substr($singular, 1),
+            'script' => ServiceProvider::scriptUrl(),
+            'stylesheet' => ServiceProvider::stylesheetUrl(),
             'cards' => $cards,
             'groups' => $groups,
             'plural' => $plural,

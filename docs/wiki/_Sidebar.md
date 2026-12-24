@@ -7,6 +7,11 @@
 
 **Guides**
 
+- [The spreadsheet template](The-spreadsheet-template.md)
+- [Column roles](Column-roles.md)
+- [Update a list](Update-a-list.md)
+- [Accessibility](Accessibility.md)
+- [Register a display style](Register-a-display-style.md)
 - [Turn the block off](Turn-the-block-off.md)
 
 **Troubleshooting**

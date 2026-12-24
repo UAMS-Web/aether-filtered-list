@@ -6,6 +6,7 @@ namespace UAMSWeb\Aether\FilteredList;
 
 use Illuminate\Support\Facades\View;
 use Statamic\Providers\AddonServiceProvider;
+use UAMSWeb\Aether\FilteredList\Display\StyleRegistry;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 
 /**
@@ -17,8 +18,8 @@ use UAMSWeb\Aether\PageBuilder\BlockRegistry;
  * namespace, the package name without its vendor, serves `resources/fieldsets/`
  * as `aether-filtered-list::<handle>`, and finds the `Fieldtypes` classes by
  * itself. `bootAddon()` also serves the block's view under the name the page
- * builder's templates call, and registers the Filtered List block with the page
- * builder.
+ * builder's templates call, offers the block's script and stylesheet for publishing,
+ * and registers the Filtered List block with the page builder.
  */
 class ServiceProvider extends AddonServiceProvider
 {
@@ -37,6 +38,22 @@ class ServiceProvider extends AddonServiceProvider
      * fieldset's handle and the name of its view.
      */
     public const string BLOCK = 'uamsweb_block_filtered_list';
+
+    /**
+     * The block's front-end script, relative to the host's public directory once published.
+     */
+    public const string SCRIPT = 'vendor/aether-filtered-list/frontend/filtered-list.js';
+
+    /**
+     * The block's stylesheet, relative to the host's public directory once published.
+     */
+    public const string STYLESHEET = 'vendor/aether-filtered-list/frontend/filtered-list.css';
+
+    /**
+     * The tag the add-on's built files publish under: its Statamic slug, which `statamic:install`
+     * publishes after a `composer update`.
+     */
+    public const string ASSETS_TAG = 'aether-filtered-list';
 
     /**
      * The collection the block reads tables from when the config names none.
@@ -65,7 +82,8 @@ class ServiceProvider extends AddonServiceProvider
     ];
 
     /**
-     * Merge the config defaults under the `filtered-list` key.
+     * Merge the config defaults under the `filtered-list` key, and bind the display style
+     * registry.
      *
      * Statamic merges an add-on's config only from a file named after the
      * package handle, `aether-filtered-list`; this add-on uses the shorter
@@ -75,6 +93,9 @@ class ServiceProvider extends AddonServiceProvider
     {
         // Merge the defaults; the host's own keys win
         $this->mergeConfigFrom(self::configPath(), self::CONFIG_KEY);
+
+        // Hold one registry of display styles, which another add-on's provider adds to
+        $this->app->singleton(StyleRegistry::class);
     }
 
     /**
@@ -86,6 +107,12 @@ class ServiceProvider extends AddonServiceProvider
         $this->publishes([
             self::configPath() => config_path(self::CONFIG_KEY.'.php'),
         ], self::CONFIG_TAG);
+
+        // Offer the block's script and stylesheet for publishing to the host's public directory, under the tag
+        // that publishes the add-on's other built assets
+        $this->publishes([
+            self::frontendPath() => public_path(dirname(self::SCRIPT)),
+        ], self::ASSETS_TAG);
 
         // Serve the block's view under the name the page builder's templates call, after the
         // host's views: a host that carries its own copy keeps it
@@ -128,5 +155,45 @@ class ServiceProvider extends AddonServiceProvider
     public static function configPath(): string
     {
         return __DIR__.'/../config/'.self::CONFIG_KEY.'.php';
+    }
+
+    /**
+     * The directory holding the built script and stylesheet, which `vite.frontend.config.js` writes.
+     */
+    public static function frontendPath(): string
+    {
+        return __DIR__.'/../resources/dist/frontend';
+    }
+
+    /**
+     * The URL of the published front-end script, with a version taken from its contents so a
+     * browser fetches it again after an update.
+     */
+    public static function scriptUrl(): string
+    {
+        return self::versionedUrl(self::SCRIPT);
+    }
+
+    /**
+     * The URL of the published stylesheet, with a version taken from its contents so a browser
+     * fetches it again after an update.
+     */
+    public static function stylesheetUrl(): string
+    {
+        return self::versionedUrl(self::STYLESHEET);
+    }
+
+    /**
+     * The URL of a published front-end file, with `?v=` and a hash of the built file's contents.
+     *
+     * @param  string  $published  The file's path under the host's public directory.
+     */
+    private static function versionedUrl(string $published): string
+    {
+        // hash_file() returns false only when the file cannot be read, and the built files ship with the add-on, so the cast is for the type alone
+        // @pest-mutate-ignore: RemoveStringCast
+        $hash = (string) hash_file('xxh32', self::frontendPath().'/'.basename($published));
+
+        return asset($published).'?v='.$hash;
     }
 }

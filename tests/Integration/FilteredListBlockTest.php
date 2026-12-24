@@ -8,7 +8,9 @@ use Statamic\Fields\Field;
 use Statamic\Fields\Fields;
 use Statamic\Fields\Fieldset as FieldsetObject;
 use Statamic\Fields\Fieldtype;
+use Statamic\Fields\LabeledValue;
 use Statamic\Fields\Validator;
+use UAMSWeb\Aether\FilteredList\Fieldtypes\FilteredListStyle;
 use UAMSWeb\Aether\FilteredList\Fieldtypes\FilteredListTable;
 use UAMSWeb\Aether\FilteredList\ServiceProvider;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
@@ -71,6 +73,19 @@ function blockFieldset(): FieldsetObject
     }
 
     return $fieldset;
+}
+
+/**
+ * The block's Display Style field's fieldtype.
+ */
+function styleFieldtype(): FilteredListStyle
+{
+    $fieldtype = blockFieldset()->field('display_style')?->fieldtype();
+    if (! $fieldtype instanceof FilteredListStyle) {
+        throw new RuntimeException('The display style field is not on the add-on fieldtype.');
+    }
+
+    return $fieldtype;
 }
 
 /**
@@ -212,11 +227,16 @@ it('gives every field a type and instructions with no em dash', function (): voi
 });
 
 it('offers the display styles, widths and backgrounds of the WordPress block', function (): void {
-    // Read each select field's options
+    // Read each select field's options, the display style's from what its fieldtype gives the publish form
     $options = static fn (string $handle): array => array_column((array) blockFieldset()->field($handle)?->get('options'), 'key');
+    $styles = styleFieldtype()->preload();
 
     // Expect each set of choices with its default
-    expect($options('display_style'))->toBe(['cards', 'list', 'table'])
+    expect($styles)->toBe(['options' => [
+        ['value' => 'cards', 'label' => 'Cards with filters'],
+        ['value' => 'list', 'label' => 'Compact list'],
+        ['value' => 'table', 'label' => 'Sortable table'],
+    ]])
         ->and(blockFieldset()->field('display_style')?->defaultValue())->toBe('cards')
         ->and($options('content_width'))->toBe(['wide', 'content'])
         ->and(blockFieldset()->field('content_width')?->defaultValue())->toBe('wide')
@@ -294,6 +314,24 @@ it('falls back to the tables collection when the config names none', function (m
     'null' => [null],
     'a list' => [['tables']],
 ]);
+
+it('keeps the display style fieldtype out of the blueprint builder picker, and the field on it', function (): void {
+    // Expect the field on the fieldtype, which styleFieldtype() throws without, hidden from the picker and drawn as a select
+    expect(styleFieldtype()->selectable())->toBeFalse()
+        ->and(FilteredListStyle::handle())->toBe('filtered_list_style')
+        ->and(new FilteredListStyle()->component())->toBe('select');
+});
+
+it('labels a saved style by the registered label, and shows a style no longer registered as saved', function (): void {
+    // Augment a built-in style and one no longer registered
+    $table = styleFieldtype()->augment('table');
+    $gone = styleFieldtype()->augment('gallery');
+
+    // Expect the label for the first, and the value itself for the second
+    expect($table)->toBeInstanceOf(LabeledValue::class)
+        ->and($table instanceof LabeledValue ? [$table->value(), $table->label()] : [])->toBe(['table', 'Sortable table'])
+        ->and($gone instanceof LabeledValue ? [$gone->value(), $gone->label()] : [])->toBe(['gallery', 'gallery']);
+});
 
 it('keeps the table fieldtype out of the blueprint builder picker', function (): void {
     // Expect the fieldtype hidden from the picker

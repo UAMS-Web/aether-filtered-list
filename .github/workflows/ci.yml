@@ -85,6 +85,13 @@ jobs:
       # source. It never gates. `tests/Unit` boots nothing; no other directory is measured yet.
       changed-tests: true
       changed-tests-paths: tests/Unit
+      # Runs the block's script in Chromium on Linux: `npm run test:browser` runs
+      # `tests/Browser/*.spec.js` against the committed page in `tests/Fixtures/a11y/` and the built
+      # script in `resources/dist/frontend/`.
+      browser-tests: true
+      # The browser job runs `npm ci`, which `engines` refuses under the npm that Node 22 ships;
+      # the same range as this file's own Node jobs.
+      npm-version: ^11.10.0
 
   # Not in the chain: the repository's decision log has an order a person can break by hand.
   decision-log:

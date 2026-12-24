@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Filtered List accessibility check</title>
+</head>
+<body>
+<main>
+<section
+	
+	
+	
+	class="uams-module alignfull bg-white filtered-list filtered-list-wide"
+	 id="module-abc"
+	 aria-labelledby="module-abc-title"
+>
+	<div 
+	class="container-fluid"
+	
+	
+	
+>
+	<div 
+		class="row"
+		
+		
+		
+	>
+		<div class="col-12">
+		
+			<h2 
+				class="module-title"
+				 id="module-abc-title"
+			><span 
+				class="title"
+				
+				
+				
+			>Degree&nbsp;Programs</span></h2>
+		
+		
+	</div>
+
+
+				<div class="col-12">
+					<div class="uamsweb-filtered-list uamsweb-filtered-list--table" id="filtered-list-1" data-filtered-list data-strings="{&quot;showing&quot;:&quot;Showing :shown of :total programs&quot;,&quot;all&quot;:&quot;Showing all :total programs&quot;}">
+    <link rel="stylesheet" href="http://localhost/vendor/aether-filtered-list/frontend/filtered-list.css?v=ed0dbebb">
+
+            <form class="uamsweb-filtered-list__filters uamsweb-filtered-list__filters--content" role="search" aria-label="Filter Degree Programs" data-fl-filters hidden>
+            <div class="uamsweb-filtered-list__field uamsweb-filtered-list__field--search">
+                <label for="filtered-list-1-search">Search programs</label>
+                <input type="search" id="filtered-list-1-search" name="search" autocomplete="off" spellcheck="false" data-fl-search>
+            </div>
+
+                                                <div class="uamsweb-filtered-list__field" data-fl-group="0">
+                        <label for="filtered-list-1-group">College</label>
+                        <select id="filtered-list-1-group" name="group">
+                            <option value="">All</option>
+                                                            <option value="0">College of Medicine</option>
+                                                            <option value="1">College of Nursing</option>
+                                                            <option value="2">College of Pharmacy</option>
+                                                    </select>
+                    </div>
+                                                                <fieldset class="uamsweb-filtered-list__group" data-fl-group="1">
+                        <legend>Format</legend>
+                                                    <div class="uamsweb-filtered-list__check">
+                                <input type="checkbox" id="filtered-list-1-f-format-0" name="f-format" value="0">
+                                <label for="filtered-list-1-f-format-0">On campus</label>
+                            </div>
+                                                    <div class="uamsweb-filtered-list__check">
+                                <input type="checkbox" id="filtered-list-1-f-format-1" name="f-format" value="1">
+                                <label for="filtered-list-1-f-format-1">Online</label>
+                            </div>
+                                            </fieldset>
+                                                                <fieldset class="uamsweb-filtered-list__group" data-fl-group="2">
+                        <legend>Options</legend>
+                                                    <div class="uamsweb-filtered-list__check">
+                                <input type="checkbox" id="filtered-list-1-options-0" name="options" value="0">
+                                <label for="filtered-list-1-options-0">Evening Classes</label>
+                            </div>
+                                                    <div class="uamsweb-filtered-list__check">
+                                <input type="checkbox" id="filtered-list-1-options-1" name="options" value="1">
+                                <label for="filtered-list-1-options-1">Part Time</label>
+                            </div>
+                                            </fieldset>
+                            
+                            <div class="uamsweb-filtered-list__actions">
+                    <button type="reset" class="uamsweb-filtered-list__reset">Reset filters</button>
+                </div>
+                    </form>
+    
+    <p class="uamsweb-filtered-list__status" role="status" data-fl-status>3 programs</p>
+
+    <div class="uamsweb-filtered-list__table-wrap">
+    <table class="uamsweb-filtered-list__table" role="table" data-fl-list data-fl-table>
+        <caption class="sr-only">Degree Programs</caption>
+        <thead role="rowgroup">
+            <tr role="row">
+                <th scope="col" role="columnheader" data-fl-sort="0">Program</th>
+                                    <th scope="col" role="columnheader" data-fl-sort="1">College</th>
+                                    <th scope="col" role="columnheader" data-fl-sort="2">Format</th>
+                                    <th scope="col" role="columnheader" data-fl-sort="3">Length</th>
+                                    <th scope="col" role="columnheader" data-fl-sort="4">Options</th>
+                            </tr>
+        </thead>
+        <tbody role="rowgroup">
+                                            <tr role="row" data-fl-card  data-search="medicine (md) college of medicine on campus 4 years"  data-fl-g-0="0"  data-fl-g-1="0"  data-fl-g-2="" >
+                    <th scope="row" role="rowheader" data-label="Program">
+                                                    Medicine (MD)
+                                            </th>
+                                            <td role="cell" data-label="College">College of Medicine</td>
+                                            <td role="cell" data-label="Format">On campus</td>
+                                            <td role="cell" data-label="Length">4 years</td>
+                                            <td role="cell" data-label="Options"></td>
+                                    </tr>
+                                            <tr role="row" data-fl-card  data-search="nursing (bsn) college of nursing on campus online 4 years evening classes part time"  data-fl-g-0="1"  data-fl-g-1="0 1"  data-fl-g-2="0 1" >
+                    <th scope="row" role="rowheader" data-label="Program">
+                                                    <a href="/nursing">Nursing (BSN)</a>
+                                            </th>
+                                            <td role="cell" data-label="College">College of Nursing</td>
+                                            <td role="cell" data-label="Format">On campus, Online</td>
+                                            <td role="cell" data-label="Length">4 years</td>
+                                            <td role="cell" data-label="Options">Evening Classes, Part Time</td>
+                                    </tr>
+                                            <tr role="row" data-fl-card  data-search="pharmacy (pharmd) college of pharmacy on campus 4 years part time"  data-fl-g-0="2"  data-fl-g-1="0"  data-fl-g-2="1" >
+                    <th scope="row" role="rowheader" data-label="Program">
+                                                    <a href="https://example.edu/pharmacy">Pharmacy (PharmD)</a>
+                                            </th>
+                                            <td role="cell" data-label="College">College of Pharmacy</td>
+                                            <td role="cell" data-label="Format">On campus</td>
+                                            <td role="cell" data-label="Length">4 years</td>
+                                            <td role="cell" data-label="Options">Part Time</td>
+                                    </tr>
+                    </tbody>
+    </table>
+</div>
+
+    <div class="uamsweb-filtered-list__empty" data-fl-empty hidden>
+                    <p>No programs match your search and filters.</p>
+            <button type="button" class="uamsweb-filtered-list__reset" data-fl-reset>Reset filters</button>
+            </div>
+
+    <script type="module" src="http://localhost/vendor/aether-filtered-list/frontend/filtered-list.js?v=721662cc"></script>
+</div>
+
+				</div>
+	</div>
+</div>
+</section>
+<section
+	
+	
+	
+	class="uams-module alignfull bg-white filtered-list filtered-list-wide"
+	 id="module-def"
+	 aria-labelledby="module-def-title"
+>
+	<div 
+	class="container-fluid"
+	
+	
+	
+>
+	<div 
+		class="row"
+		
+		
+		
+	>
+		<div class="col-12">
+		
+			<h2 
+				class="module-title"
+				 id="module-def-title"
+			><span 
+				class="title"
+				
+				
+				
+			>Programs by&nbsp;College</span></h2>
+		
+		
+	</div>
+
+
+				<div class="col-12">
+					<div class="uamsweb-filtered-list uamsweb-filtered-list--table" id="filtered-list-2" data-filtered-list data-strings="{&quot;showing&quot;:&quot;Showing :shown of :total programs&quot;,&quot;all&quot;:&quot;Showing all :total programs&quot;}">
+    <link rel="stylesheet" href="http://localhost/vendor/aether-filtered-list/frontend/filtered-list.css?v=ed0dbebb">
+
+            <form class="uamsweb-filtered-list__filters uamsweb-filtered-list__filters--content" role="search" aria-label="Filter Programs by College" data-fl-filters hidden>
+            <div class="uamsweb-filtered-list__field uamsweb-filtered-list__field--search">
+                <label for="filtered-list-2-search">Search programs</label>
+                <input type="search" id="filtered-list-2-search" name="search" autocomplete="off" spellcheck="false" data-fl-search>
+            </div>
+
+                                                <div class="uamsweb-filtered-list__field" data-fl-group="0">
+                        <label for="filtered-list-2-group">College</label>
+                        <select id="filtered-list-2-group" name="group">
+                            <option value="">All</option>
+                                                            <option value="0">College of Medicine</option>
+                                                            <option value="1">College of Nursing</option>
+                                                            <option value="2">College of Pharmacy</option>
+                                                    </select>
+                    </div>
+                                                                <div class="uamsweb-filtered-list__field" data-fl-group="1">
+                        <label for="filtered-list-2-f-format">Format</label>
+                        <select id="filtered-list-2-f-format" name="f-format">
+                            <option value="">All</option>
+                                                            <option value="0">On campus</option>
+                                                            <option value="1">Online</option>
+                                                    </select>
+                    </div>
+                                                                <fieldset class="uamsweb-filtered-list__group" data-fl-group="2">
+                        <legend>Options</legend>
+                                                    <div class="uamsweb-filtered-list__check">
+                                <input type="checkbox" id="filtered-list-2-options-0" name="options" value="0">
+                                <label for="filtered-list-2-options-0">Evening Classes</label>
+                            </div>
+                                                    <div class="uamsweb-filtered-list__check">
+                                <input type="checkbox" id="filtered-list-2-options-1" name="options" value="1">
+                                <label for="filtered-list-2-options-1">Part Time</label>
+                            </div>
+                                            </fieldset>
+                            
+                            <div class="uamsweb-filtered-list__actions">
+                    <button type="reset" class="uamsweb-filtered-list__reset">Reset filters</button>
+                </div>
+                    </form>
+    
+    <p class="uamsweb-filtered-list__status" role="status" data-fl-status>3 programs</p>
+
+    <div class="uamsweb-filtered-list__table-wrap">
+    <table class="uamsweb-filtered-list__table" role="table" data-fl-list data-fl-table>
+        <caption class="sr-only">Programs by College</caption>
+        <thead role="rowgroup">
+            <tr role="row">
+                <th scope="col" role="columnheader" data-fl-sort="0">Program</th>
+                                    <th scope="col" role="columnheader" data-fl-sort="1">College</th>
+                                    <th scope="col" role="columnheader" data-fl-sort="2">Format</th>
+                                    <th scope="col" role="columnheader" data-fl-sort="3">Length</th>
+                                    <th scope="col" role="columnheader" data-fl-sort="4">Options</th>
+                            </tr>
+        </thead>
+        <tbody role="rowgroup">
+                                            <tr role="row" data-fl-card  data-search="medicine (md) college of medicine on campus 4 years"  data-fl-g-0="0"  data-fl-g-1="0"  data-fl-g-2="" >
+                    <th scope="row" role="rowheader" data-label="Program">
+                                                    Medicine (MD)
+                                            </th>
+                                            <td role="cell" data-label="College">College of Medicine</td>
+                                            <td role="cell" data-label="Format">On campus</td>
+                                            <td role="cell" data-label="Length">4 years</td>
+                                            <td role="cell" data-label="Options"></td>
+                                    </tr>
+                                            <tr role="row" data-fl-card  data-search="nursing (bsn) college of nursing on campus online 4 years evening classes part time"  data-fl-g-0="1"  data-fl-g-1="0 1"  data-fl-g-2="0 1" >
+                    <th scope="row" role="rowheader" data-label="Program">
+                                                    <a href="/nursing">Nursing (BSN)</a>
+                                            </th>
+                                            <td role="cell" data-label="College">College of Nursing</td>
+                                            <td role="cell" data-label="Format">On campus, Online</td>
+                                            <td role="cell" data-label="Length">4 years</td>
+                                            <td role="cell" data-label="Options">Evening Classes, Part Time</td>
+                                    </tr>
+                                            <tr role="row" data-fl-card  data-search="pharmacy (pharmd) college of pharmacy on campus 4 years part time"  data-fl-g-0="2"  data-fl-g-1="0"  data-fl-g-2="1" >
+                    <th scope="row" role="rowheader" data-label="Program">
+                                                    <a href="https://example.edu/pharmacy">Pharmacy (PharmD)</a>
+                                            </th>
+                                            <td role="cell" data-label="College">College of Pharmacy</td>
+                                            <td role="cell" data-label="Format">On campus</td>
+                                            <td role="cell" data-label="Length">4 years</td>
+                                            <td role="cell" data-label="Options">Part Time</td>
+                                    </tr>
+                    </tbody>
+    </table>
+</div>
+
+    <div class="uamsweb-filtered-list__empty" data-fl-empty hidden>
+                    <p>No programs match your search and filters.</p>
+            <button type="button" class="uamsweb-filtered-list__reset" data-fl-reset>Reset filters</button>
+            </div>
+
+    <script type="module" src="http://localhost/vendor/aether-filtered-list/frontend/filtered-list.js?v=721662cc"></script>
+</div>
+
+				</div>
+	</div>
+</div>
+</section>
+</main>
+</body>
+</html>
