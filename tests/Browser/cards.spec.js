@@ -132,3 +132,22 @@ test('with the script blocked, every card, description and link shows', async ({
 })
 
 // cspell:ignore nurs
+
+test('the table sorts from the keyboard, announces the order through aria-sort, and keeps focus on the header', async ({ page: browserPage }) => {
+    // Open the table and Tab to the Program header's sort button
+    await open(browserPage, { style: 'table' })
+    const header = block(browserPage, 1).getByRole('columnheader', { name: 'Program' })
+    const button = header.getByRole('button', { name: 'Program' })
+    await button.focus()
+
+    // Sort from the keyboard twice
+    await browserPage.keyboard.press('Enter')
+    await expect(header).toHaveAttribute('aria-sort', 'ascending')
+    await browserPage.keyboard.press('Space')
+    await expect(header).toHaveAttribute('aria-sort', 'descending')
+
+    // Expect the rows in reverse order, focus unmoved, and no other header marked
+    await expect(block(browserPage, 1).locator('tbody th')).toHaveText(['Pharmacy (PharmD)', 'Nursing (BSN)', 'Medicine (MD)'])
+    await expect(button).toBeFocused()
+    await expect(block(browserPage, 1).locator('thead th[aria-sort]')).toHaveCount(1)
+})

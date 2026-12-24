@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matches, normalizeQuery, statusText, visibility } from '../../resources/js/frontend/filter.js';
+import { matches, normalizeQuery, sortOrder, statusText, visibility } from '../../resources/js/frontend/filter.js';
 
 /**
  * The search and filter rules, with no DOM.
@@ -77,4 +77,39 @@ describe('statusText', () => {
     });
 });
 
-// cspell:ignore pharmd
+describe('sortOrder', () => {
+    it('orders numbers inside the text by value, not digit by digit', () => {
+        // Sort lengths and item numbers whose digit order differs from their value
+        const texts = ['10 years', '2 years', 'Item 10', 'Item 9', '1 year'];
+
+        // Expect each by value
+        expect(sortOrder(texts, true).map((position) => texts[position])).toEqual(['1 year', '2 years', '10 years', 'Item 9', 'Item 10']);
+    });
+
+    it('ignores case and accents', () => {
+        // Sort names that differ in case and accent
+        const texts = ['nursing', 'Medicine', 'école', 'Pharmacy', 'Ecology'];
+
+        // Expect alphabetical order as a reader sees it
+        expect(sortOrder(texts, true).map((position) => texts[position])).toEqual(['école', 'Ecology', 'Medicine', 'nursing', 'Pharmacy']);
+    });
+
+    it('reverses for descending, and keeps equal cells in their current order either way', () => {
+        // Sort cells where two pairs compare equal
+        const texts = ['B', 'a', 'b', 'A', 'C'];
+
+        // Expect the equal cells, A and a, B and b, in the order they had
+        expect(sortOrder(texts, true)).toEqual([1, 3, 0, 2, 4]);
+        expect(sortOrder(texts, false)).toEqual([4, 0, 2, 1, 3]);
+    });
+
+    it('ignores the whitespace around a cell’s text, and puts empty cells first going up', () => {
+        // Sort cells with padding, and an empty one
+        const texts = ['  Online\n', '', 'Hybrid'];
+
+        // Expect the empty cell first, then the trimmed texts in order
+        expect(sortOrder(texts, true)).toEqual([1, 2, 0]);
+    });
+});
+
+// cspell:ignore pharmd école

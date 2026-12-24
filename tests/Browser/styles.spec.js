@@ -1,6 +1,6 @@
 import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
-import { BACKGROUNDS, block, open } from './page.js'
+import { BACKGROUNDS, block, open, STYLES } from './page.js'
 
 /**
  * The Filtered List block's stylesheet in Chromium, over the saved page of two blocks, on each
@@ -39,20 +39,26 @@ const contrastSource = `
 `
 
 /**
- * Open a details window, as a visitor does.
+ * Open a details window, as a visitor does. The table has none: its names link to their pages.
  *
  * @param {import('@playwright/test').Page} page The page.
+ * @param {string} style The display style.
  */
-async function openWindow(page) {
+async function openWindow(page, style = 'cards') {
+    if (style === 'table') {
+        return
+    }
+
     await block(page, 1).getByRole('button', { name: 'Nursing (BSN)' }).click()
     await expect(page.getByRole('dialog', { name: 'Nursing (BSN)' })).toBeVisible()
 }
 
+for (const style of STYLES) {
 for (const background of Object.keys(BACKGROUNDS)) {
-    test.describe(`on the ${background} background`, () => {
+    test.describe(`the ${style} style on the ${background} background`, () => {
         test.beforeEach(async ({ page }) => {
             await page.addInitScript(contrastSource)
-            await open(page, { background })
+            await open(page, { background, style })
         })
 
         test('every text meets 4.5:1, and control borders and the focus ring 3:1', async ({ page }) => {
@@ -77,11 +83,12 @@ for (const background of Object.keys(BACKGROUNDS)) {
                 return ratios
             })
             const list = await measure()
-            await openWindow(page)
+            await openWindow(page, style)
             const inWindow = (await measure()).filter((entry) => !list.some((seen) => seen.what === entry.what && seen.ratio === entry.ratio))
 
             // Reach the search box from the keyboard and measure its focus ring against the band
             await page.keyboard.press('Escape')
+            await expect(page.getByRole('dialog')).toHaveCount(0)
             await block(page, 1).getByRole('searchbox').focus()
             await page.keyboard.press('Shift+Tab')
             await page.keyboard.press('Tab')
@@ -101,7 +108,7 @@ for (const background of Object.keys(BACKGROUNDS)) {
 
             // Report the lowest of each kind, for the record
             const lowest = (kind) => Math.min(...entries.filter((entry) => !!entry.border === kind).map((entry) => entry.ratio)).toFixed(2)
-            test.info().annotations.push({ type: 'contrast', description: `${background}: lowest text ${lowest(false)}:1, lowest border ${lowest(true)}:1, focus ring ${ring.ratio.toFixed(2)}:1` })
+            test.info().annotations.push({ type: 'contrast', description: `${style}, ${background}: lowest text ${lowest(false)}:1, lowest border ${lowest(true)}:1, focus ring ${ring.ratio.toFixed(2)}:1` })
         })
 
         test('axe reports no violations, with the form shown and a window open', async ({ page }) => {
@@ -113,7 +120,7 @@ for (const background of Object.keys(BACKGROUNDS)) {
                 return results.violations.flatMap((violation) => violation.nodes.map((node) => `${violation.id}: ${node.html}`))
             })
             const closed = await run()
-            await openWindow(page)
+            await openWindow(page, style)
             const opened = await run()
 
             // Expect none either way, color contrast included
@@ -122,13 +129,45 @@ for (const background of Object.keys(BACKGROUNDS)) {
         })
     })
 }
+}
+
+for (const background of Object.keys(BACKGROUNDS)) {
+    test.describe(`the stacked table on the ${background} background`, () => {
+        // 600 pixels leaves each block well under 48em, so the table stacks
+        test.use({ viewport: { width: 600, height: 900 } })
+
+        test('stacks each row, labels each cell by its column, and axe reports no violations', async ({ page }) => {
+            // Open the table and sort it, so a header carries aria-sort while hidden
+            await open(page, { background, style: 'table' })
+            await block(page, 1).locator('thead th[data-fl-sort="0"] button').evaluate((button) => button.click())
+
+            // Expect the header row gone, rows as blocks, and each cell's label before its text
+            const layout = await block(page, 1).evaluate((root) => ({
+                head: getComputedStyle(root.querySelector('thead')).display,
+                row: getComputedStyle(root.querySelector('tbody tr')).display,
+                label: getComputedStyle(root.querySelector('tbody td'), '::before').content,
+                empty: getComputedStyle(root.querySelector('tbody td:empty')).display,
+            }))
+            expect(layout).toEqual({ head: 'none', row: 'block', label: '"College: "', empty: 'none' })
+
+            // Expect no violations, color contrast included
+            await page.addScriptTag({ path: axePath })
+            const violations = await page.evaluate(async () => {
+                const results = await window.axe.run(document, { rules: { 'page-has-heading-one': { enabled: false } } })
+                return results.violations.flatMap((violation) => violation.nodes.map((node) => `${violation.id}: ${node.html}`))
+            })
+            expect(violations).toEqual([])
+        })
+    })
+}
 
 test.describe('at 320 pixels wide', () => {
     test.use({ viewport: { width: 320, height: 640 } })
 
-    test('nothing scrolls sideways or clips, even under the WCAG text spacing override', async ({ page }) => {
+    for (const style of STYLES) {
+    test(`nothing in the ${style} style scrolls sideways or clips, even under the WCAG text spacing override`, async ({ page }) => {
         // Open the page, then apply the text spacing WCAG 1.4.12 asks content to survive
-        await open(page)
+        await open(page, { style })
         await page.addStyleTag({
             content: '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }',
         })
@@ -136,7 +175,8 @@ test.describe('at 320 pixels wide', () => {
         // Expect the page no wider than the viewport, nothing in a block past the block's edges, and nothing clipped
         const overflow = () => page.evaluate(() => {
             const clipped = [...document.querySelectorAll('.uamsweb-filtered-list, .uamsweb-filtered-list *')]
-                .filter((element) => element.getClientRects().length > 0 && element.scrollWidth > element.clientWidth + 1 && getComputedStyle(element).overflowX !== 'visible')
+                // A visually hidden caption is clipped on purpose, to a pixel, for screen readers
+                .filter((element) => element.getClientRects().length > 0 && !element.classList.contains('sr-only') && element.scrollWidth > element.clientWidth + 1 && getComputedStyle(element).overflowX !== 'visible')
                 .map((element) => element.className || element.tagName)
             const outside = [...document.querySelectorAll('.uamsweb-filtered-list *')]
                 .filter((element) => {
@@ -152,18 +192,21 @@ test.describe('at 320 pixels wide', () => {
         })
         expect(await overflow()).toEqual({ width: 320, clipped: [], outside: [] })
 
-        // Expect the cards in one column
+        // Expect the items in one column
         const lefts = await block(page, 1).locator('[data-fl-card]').evaluateAll((cards) => cards.map((card) => Math.round(card.getBoundingClientRect().left)))
         expect(new Set(lefts).size).toBe(1)
 
         // Expect the same with a details window open
-        await openWindow(page)
-        const dialog = await page.getByRole('dialog').evaluate((element) => {
-            const box = element.getBoundingClientRect()
-            return { left: box.left >= 0, right: box.right <= document.documentElement.clientWidth, wide: element.scrollWidth <= element.clientWidth + 1 }
-        })
-        expect(dialog).toEqual({ left: true, right: true, wide: true })
+        if (style !== 'table') {
+            await openWindow(page, style)
+            const dialog = await page.getByRole('dialog').evaluate((element) => {
+                const box = element.getBoundingClientRect()
+                return { left: box.left >= 0, right: box.right <= document.documentElement.clientWidth, wide: element.scrollWidth <= element.clientWidth + 1 }
+            })
+            expect(dialog).toEqual({ left: true, right: true, wide: true })
+        }
     })
+    }
 })
 
 test.describe('the hover shadow', () => {

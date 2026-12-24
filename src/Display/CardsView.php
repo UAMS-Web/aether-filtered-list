@@ -8,11 +8,14 @@ use UAMSWeb\Aether\FilteredList\Table\Column;
 use UAMSWeb\Aether\FilteredList\Table\Item;
 
 /**
- * What the cards style shows, worked out from a parsed table: the filter groups, each card's facts,
- * and the attributes the search and filter script reads.
+ * What the display styles show, worked out from a parsed table: the filter groups, each card's facts,
+ * the compact list's summary line, the table's columns and cells, and the attributes the search and
+ * filter script reads.
  *
  * Ported from the WordPress Filtered List plugin's `includes/Block.php` (`groups()`, `facts()`,
- * `item_attributes()` and their helpers).
+ * `summary()`, `table_headers()`, `table_cell()`, `item_attributes()` and their helpers). The
+ * table's column keys carry a prefix the plugin's did not, so a filter column headed "Group" or
+ * "Options" cannot take the cells of the group or options column.
  */
 final class CardsView
 {
@@ -110,6 +113,70 @@ final class CardsView
         }
 
         return $facts;
+    }
+
+    /**
+     * The one-line summary under an item in the compact list: its group, then each fact's values,
+     * separated by vertical bars.
+     *
+     * @param  Item  $item  The item.
+     * @param  list<Column>  $columns  The columns, with their roles.
+     * @param  string  $optionsLabel  The label of the yes/no options fact.
+     * @return string The summary, or empty when the item has neither.
+     */
+    public static function summary(Item $item, array $columns, string $optionsLabel): string
+    {
+        $parts = $item->group === '' ? [] : [$item->group];
+
+        foreach (self::facts($item, $columns, $optionsLabel) as $fact) {
+            $parts[] = implode(', ', $fact['values']);
+        }
+
+        return implode(' | ', $parts);
+    }
+
+    /**
+     * The table's columns after the name, in column order: the group, the subgroup, each filter and
+     * fact column, and the yes/no options as one column where the first yes/no column stands.
+     *
+     * @param  list<Column>  $columns  The columns, with their roles.
+     * @param  string  $optionsLabel  The header of the yes/no options column.
+     * @return list<array{key: string, label: string}> The columns, each keyed for tableCell().
+     */
+    public static function tableHeaders(array $columns, string $optionsLabel): array
+    {
+        $headers = [];
+        $optionsDone = false;
+
+        foreach ($columns as $column) {
+            if (in_array($column->role, [Column::GROUP, Column::SUBGROUP], true)) {
+                $headers[] = ['key' => 'role:'.$column->role, 'label' => $column->label];
+            } elseif (in_array($column->role, [Column::FILTER, Column::FACT], true)) {
+                $headers[] = ['key' => 'column:'.$column->key, 'label' => $column->label];
+            } elseif ($column->role === Column::OPTION && ! $optionsDone) {
+                $optionsDone = true;
+                $headers[] = ['key' => 'role:'.Column::OPTION, 'label' => $optionsLabel];
+            }
+        }
+
+        return $headers;
+    }
+
+    /**
+     * An item's text in one of the table's columns.
+     *
+     * @param  Item  $item  The item.
+     * @param  string  $key  A column's key from tableHeaders().
+     * @return string The cell's text, or empty.
+     */
+    public static function tableCell(Item $item, string $key): string
+    {
+        return match ($key) {
+            'role:'.Column::GROUP => $item->group,
+            'role:'.Column::SUBGROUP => $item->subgroup,
+            'role:'.Column::OPTION => implode(', ', $item->options),
+            default => implode(', ', $item->valuesFor(substr($key, strlen('column:')))),
+        };
     }
 
     /**

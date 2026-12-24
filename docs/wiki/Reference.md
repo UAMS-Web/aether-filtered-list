@@ -33,7 +33,7 @@ The block's handle is `uamsweb_block_filtered_list`, in the page builder's Inter
 | --- | --- | --- | --- |
 | Table | `table` | yes | |
 | Column Roles | `column_roles` | no | each column's suggested role |
-| Display Style | `display_style` | yes | `cards` (also `list`, `table`) |
+| Display Style | `display_style` | yes | `cards` (also `list`, `table`); a saved value this add-on does not offer renders as `cards` |
 | One Item Is a / Several Items Are | `item_singular`, `item_plural` | no | |
 | Block Heading | `block_heading` | yes | |
 | Hide the block heading? | `hide_block_heading` | no | off |

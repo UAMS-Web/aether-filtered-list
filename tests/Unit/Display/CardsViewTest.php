@@ -133,3 +133,60 @@ it('keeps the spelling used most, or the first used equally, and a numeric spell
     expect(CardsView::mergeSpellings(['online', 'Online', 'Online', 'Hybrid', 'hybrid', '2024']))->toBe(['Online', 'Hybrid', '2024'])
         ->and(CardsView::groupNames([new Item(name: 'A', group: 'b'), new Item(name: 'B'), new Item(name: 'C', group: 'A')]))->toBe(['A', 'b']);
 });
+
+it('summarizes an item for the compact list as its group, then each fact’s values, between bars', function (): void {
+    // Summarize an item with a group, facts and options, one with none of them, and one with a fact but no group
+    $summary = CardsView::summary(viewItems()[0], viewColumns(), 'Schedule');
+    $bare = CardsView::summary(new Item(name: 'D'), viewColumns(), 'Schedule');
+
+    // Expect the group, the length, the options and the format in column order, nothing for the bare item, and no empty group before the lone fact
+    expect($summary)->toBe('Nursing | 2 years | Evening, Weekend | Online, Item 10')
+        ->and($bare)->toBe('')
+        ->and(CardsView::summary(viewItems()[2], viewColumns(), 'Schedule'))->toBe('Medicine | Online')
+        ->and(CardsView::summary(new Item(name: 'E', values: ['length' => ['3 years']]), viewColumns(), 'Schedule'))->toBe('3 years');
+});
+
+it('gives the table a column per group, subgroup, filter and fact, and the options once, in column order', function (): void {
+    // Work out the headers for the view columns with a subgroup added after the group
+    $columns = viewColumns();
+    array_splice($columns, 4, 0, [column('program', 'Program', 6, Column::SUBGROUP)]);
+    $headers = CardsView::tableHeaders($columns, 'Schedule');
+
+    // Expect the length, the options where the first option stands, the format, the group and the subgroup
+    expect($headers)->toBe([
+        ['key' => 'column:length', 'label' => 'Length'],
+        ['key' => 'role:option', 'label' => 'Schedule'],
+        ['key' => 'column:format', 'label' => 'Format'],
+        ['key' => 'role:group', 'label' => 'College'],
+        ['key' => 'role:subgroup', 'label' => 'Program'],
+    ]);
+});
+
+it('fills each table cell from the item, joining several values with commas', function (string $key, string $expected): void {
+    // Read one item's cell for the key
+    $item = new Item(name: 'A', group: 'Nursing', subgroup: 'BSN', values: ['format' => ['Online', 'On campus']], options: ['Evening', 'Weekend']);
+
+    // Expect the cell's text
+    expect(CardsView::tableCell($item, $key))->toBe($expected);
+})->with([
+    'the group' => ['role:group', 'Nursing'],
+    'the subgroup' => ['role:subgroup', 'BSN'],
+    'the options' => ['role:option', 'Evening, Weekend'],
+    'a filter column' => ['column:format', 'Online, On campus'],
+    'a column the item has no value in' => ['column:length', ''],
+]);
+
+it('keeps a filter column headed like a role apart from that role’s column', function (): void {
+    // A filter column whose key is "group", beside the real group column, and a fact keyed "options"
+    $columns = [
+        column('college', 'College', 0, Column::GROUP),
+        column('group', 'Group', 1, Column::FILTER),
+        column('options', 'Options', 2, Column::FACT),
+        column('evening', 'Evening', 3, Column::OPTION),
+    ];
+    $item = new Item(name: 'A', group: 'Nursing', values: ['group' => ['Cohort 2'], 'options' => ['Closed']], options: ['Evening']);
+
+    // Expect each column to show its own value
+    $cells = array_map(static fn (array $header): string => CardsView::tableCell($item, $header['key']), CardsView::tableHeaders($columns, 'Schedule'));
+    expect($cells)->toBe(['Nursing', 'Cohort 2', 'Closed', 'Evening']);
+});
