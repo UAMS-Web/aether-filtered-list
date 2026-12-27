@@ -208,8 +208,9 @@ final readonly class ItemParser
      *
      * Keys are unique: a repeated header gets "-2", "-3" after the first. A header
      * with no letter or digit gets the key "column-N", and a blank one the label
-     * "Column N". A repeated header suggests the same role as the first, so a
-     * second column with a single role's header is shown as a fact.
+     * "Column N". A repeated header of a single role suggests that role again, so
+     * the second column is shown as a fact; a repeated header of any other role is
+     * judged by the column's values.
      *
      * A role only one column may hold goes to the first column an editor gave it,
      * else to the first column whose header or values suggest it. Any other column
