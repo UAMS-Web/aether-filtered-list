@@ -24,7 +24,7 @@ Name, Subtitle, Group, Subgroup, Description, Page link and Search keywords belo
 
 With no role chosen, each column gets a suggestion, worked out in this order:
 
-1. **A known header decides.** Matching ignores case, spaces and punctuation.
+1. **A known header decides.** Matching ignores case, spaces and punctuation. A header repeated in a second column suggests the same role again only for Name, Subtitle, Group, Subgroup, Description, Page link and Search keywords, so that column is shown as a fact; a repeated header for any other role is judged by the column's values, by the rules below.
 
    | Role | Headers |
    | --- | --- |
