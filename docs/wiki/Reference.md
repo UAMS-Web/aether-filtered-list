@@ -34,14 +34,14 @@ The block's handle is `uamsweb_block_filtered_list`, in the page builder's Inter
 | Table | `table` | yes | |
 | Column Roles | `column_roles` | no | each column's suggested role |
 | Display Style | `display_style` | yes | `cards` (also `list`, `table`, and any [registered style](Register-a-display-style.md)); a saved value no longer registered renders as `cards` |
-| One Item Is a / Several Items Are | `item_singular`, `item_plural` | no | |
+| One Item Is a / Several Items Are | `item_singular`, `item_plural` | no | `item` and `items`; the two nouns are used only when both are filled in |
 | Block Heading | `block_heading` | yes | |
 | Hide the block heading? | `hide_block_heading` | no | off |
 | Block Description | `block_description` | no, 518 characters at most | |
 | Show Search and Filters | `show_filters` | no | on |
 | Yes/No Options Group Name | `options_label` | no | |
-| Content Width | `content_width` | no | `wide` (also `content`) |
-| Search and Filter Width | `filters_width` | no | `content` (also `wide`) |
+| Content Width | `content_width` | yes | `wide` (also `content`) |
+| Search and Filter Width | `filters_width` | yes | `content` (also `wide`) |
 | Background Color | `background_color` | yes | `bg-auto` (also `bg-white`, `bg-gray`) |
 | Include a Link to More | `more_query` | no | off |
 | Introduction, Button Text, Button URL, Link Description | `more_heading`, `more_button_text`, `more_button_url`, `more_button_link_description` | Button Text and Button URL, when Include a Link to More is on | |

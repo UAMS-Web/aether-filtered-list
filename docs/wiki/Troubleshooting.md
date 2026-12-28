@@ -3,6 +3,8 @@ One entry per symptom, as you meet it: the message or behavior, its cause, and t
 - [The block shows a notice instead of the list](#the-block-shows-a-notice-instead-of-the-list)
 - [Column Roles shows a notice](#column-roles-shows-a-notice)
 - [A column has the wrong role](#a-column-has-the-wrong-role)
+- [The block shows unstyled](#the-block-shows-unstyled)
+- [The search box and filters do not appear](#the-search-box-and-filters-do-not-appear)
 - [The page shows nothing where the block is](#the-page-shows-nothing-where-the-block-is)
 - [The Table field offers no entries](#the-table-field-offers-no-entries)
 - [Fixed](#fixed)
@@ -47,7 +49,9 @@ Beside a column, "Suggested: …" means you chose a role other than the suggesti
 
 ## The search box and filters do not appear
 
-**Cause:** the block's script was not published to the host, or the browser cannot load it. Every item still shows, with its description and link, and the table's headers show as plain text with no sort buttons.
+**When this is on purpose:** a list with one item has no search box or filters, since there is nothing to narrow, and a block with **Show Search and Filters** off has none either. A single filter is also left out when it has fewer than two choices (see [Column roles](Column-roles.md#which-filters-show)).
+
+**Cause:** otherwise, the block's script was not published to the host, or the browser cannot load it. Every item still shows, with its description and link, and the table's headers show as plain text with no sort buttons.
 
 **Fix:** run `php artisan vendor:publish --tag=aether-filtered-list --force` on the host, and confirm that `/vendor/aether-filtered-list/frontend/filtered-list.js` loads.
 
