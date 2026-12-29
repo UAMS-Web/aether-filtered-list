@@ -325,6 +325,36 @@ it('shows a repeated single-role header as a fact', function (): void {
         ->and($result['columns'][2]->suggested)->toBe('group');
 });
 
+it('judges a repeated header whose fixed role is not single-role by its values (#51)', function (string $header, string $key, string $role): void {
+    // Two columns under one header, the second with values that alone make a filter
+    $result = new ItemParser()->parse(tableRows([
+        ['Name', $header, $header],
+        ['A', 'x', 'North'],
+        ['B', 'x', 'North'],
+        ['C', 'x', 'South'],
+    ]));
+
+    // Expect the first to keep the header's role and the second to be a filter
+    expect(columnRoles($result))->toBe(['name' => 'name', $key => $role, $key.'-2' => 'filter'])
+        ->and($result['columns'][2]->suggested)->toBe('filter');
+})->with([
+    'a fact' => ['Location', 'location', 'fact'],
+    'a filter' => ['Level', 'level', 'filter'],
+    'a yes/no option' => ['Online', 'online', 'option'],
+]);
+
+it('strips a namespaced tag pasted from Word (#51)', function (): void {
+    // Cells carrying Word's empty paragraph tags
+    $result = new ItemParser()->parse(tableRows([
+        ['Name', 'Ages'],
+        ['Kept<o:p></o:p>', 'Ages <18<o:p></o:p>'],
+    ]));
+
+    // Expect the tags gone and the typed less-than sign kept
+    expect(itemNames($result))->toBe(['Kept'])
+        ->and($result['items'][0]->valuesFor('ages'))->toBe(['Ages <18']);
+});
+
 it('keeps the label of a header with no ASCII letter or digit', function (): void {
     // Headers that normalize to nothing
     $result = new ItemParser()->parse(tableRows([
