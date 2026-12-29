@@ -9,11 +9,11 @@ The examples use a table of degree programs, as in [the spreadsheet template](Th
 | Name | The item's name: the card's title, the details window's title, and the table's first column. A row with no name is left out. One column holds it, and a table needs one. | **Name**: `Nursing` |
 | Subtitle | Shown in parentheses after the name. | **Subtitle**: `BSN`, shown as "Nursing (BSN)" |
 | Group | Shown under the name, and offered as a dropdown filter of every group in the table. | **Group**: `College of Nursing` |
-| Subgroup | Shown after the group. Not a filter. | **Subgroup**: `Department of Physician Assistant Studies` |
+| Subgroup | Shown after the group on a card, and in its own column of the sortable table. The compact list does not show it. Searchable. Not a filter. | **Subgroup**: `Department of Physician Assistant Studies` |
 | Filter | A filter group built from the column's values, with the column's header as its name; the card shows the values too. Several values in a cell are separated by commas or semicolons, and the item matches any of them. | **Format**: `On Campus, Hybrid` |
 | Fact | Shown on the card, under the column's header, and searchable. Not a filter. | **Location**: `Little Rock` |
 | Yes/no option | Each such column is one choice in a single shared filter group, named **Options** unless **Yes/No Options Group Name** says otherwise. A yes value shows the column's header on the card. | **Evening Classes**: `Yes` |
-| Description | The text in the details window. | **Description**: `Prepare to practice pharmacy.` |
+| Description | The text in the details window. The search box does not read it. | **Description**: `Prepare to practice pharmacy.` |
 | Page link | The item's page: the "Visit the page for" link in the details window, and the name's link in the sortable table. Only an `https://` or `http://` address, or a path on the site starting with `/`, is kept. | **Page URL**: `https://nursing.uams.edu/` |
 | Search keywords | Extra words the search box matches. Never shown. | **Search Keywords**: `RN, registered nurse` |
 | Do not use | The column is not read: not shown, not searchable, not a filter. | **Internal Notes**: `Check with the dean` |
@@ -24,7 +24,7 @@ Name, Subtitle, Group, Subgroup, Description, Page link and Search keywords belo
 
 With no role chosen, each column gets a suggestion, worked out in this order:
 
-1. **A known header decides.** Matching ignores case, spaces and punctuation.
+1. **A known header decides.** Matching ignores case, spaces and punctuation. A header repeated in a second column suggests the same role again only for Name, Subtitle, Group, Subgroup, Description, Page link and Search keywords, so that column is shown as a fact; a repeated header for any other role is judged by the column's values, by the rules below.
 
    | Role | Headers |
    | --- | --- |
@@ -44,7 +44,12 @@ With no role chosen, each column gets a suggestion, worked out in this order:
 4. **A column of short, repeating values is a filter.** Every value must be under 40 characters and hold no digit, some value must appear more than once, and there must be no more than 12 different values. A site can change both limits.
 5. **Anything else is a fact.**
 
-A filter with up to 8 choices is shown as checkboxes, and one with more as a dropdown.
+## Which filters show
+
+- **Group** is always a dropdown, however few its choices.
+- **A Filter column** with up to 8 choices is shown as checkboxes, and one with more as a dropdown. A site can change that number (see [Reference](Reference.md)).
+- **The yes/no options** are always checkboxes, one for each column that some item says yes to.
+- **A filter with fewer than two choices is hidden**, whichever of these it is, since it could not narrow the list.
 
 ## Changing a role
 

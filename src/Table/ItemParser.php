@@ -208,8 +208,9 @@ final readonly class ItemParser
      *
      * Keys are unique: a repeated header gets "-2", "-3" after the first. A header
      * with no letter or digit gets the key "column-N", and a blank one the label
-     * "Column N". A repeated header suggests the same role as the first, so a
-     * second column with a single role's header is shown as a fact.
+     * "Column N". A repeated header of a single role suggests that role again, so
+     * the second column is shown as a fact; a repeated header of any other role is
+     * judged by the column's values.
      *
      * A role only one column may hold goes to the first column an editor gave it,
      * else to the first column whose header or values suggest it. Any other column
@@ -245,7 +246,9 @@ final readonly class ItemParser
             // Take the editor's choice when it names a real role, and work out the suggestion
             $chosen = $roles[$key] ?? null;
             $chosen = is_string($chosen) && in_array($chosen, Column::roles(), true) ? $chosen : null;
-            $suggested = $this->defaultRole($base, array_map(static fn (array $row): string => self::plain($row[$index] ?? ''), $body));
+            // A repeated header naming a single role suggests that role again, so the second is shown as a fact; any other is judged by its values
+            $lookup = in_array($this->defaultRole($base, []), Column::singleRoles(), true) ? $base : $key;
+            $suggested = $this->defaultRole($lookup, array_map(static fn (array $row): string => self::plain($row[$index] ?? ''), $body));
 
             // An editor's choice claims its role now, before any suggested role can
             if ($chosen !== null) {
@@ -360,7 +363,8 @@ final readonly class ItemParser
     /**
      * Plain text: tags and comments stripped, entities decoded, whitespace collapsed.
      *
-     * Only a real tag is stripped (a `<` and a letter or `/`, up to a `>`), so text an
+     * Only a real tag is stripped (a `<` and a letter or `/`, up to a `>`, including a
+     * namespaced tag such as Word's `<o:p>`), so text an
      * editor typed such as "Ages <18" survives, which `strip_tags()` would cut off.
      *
      * @param  string  $value  The cell.
@@ -370,7 +374,7 @@ final readonly class ItemParser
     {
         // preg_replace() returns null only on a pattern error, and this pattern is fixed, so the cast is for the type alone
         // @pest-mutate-ignore: RemoveStringCast
-        $stripped = (string) preg_replace('/<!--.*?-->|<\/?[a-z][a-z0-9-]*(?:\s[^<>]*)?\/?>/is', '', $value);
+        $stripped = (string) preg_replace('/<!--.*?-->|<\/?[a-z][a-z0-9:-]*(?:\s[^<>]*)?\/?>/is', '', $value);
         $text = html_entity_decode($stripped, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
         // preg_replace() returns null only on a pattern error, and this pattern is fixed, so the cast is for the type alone
