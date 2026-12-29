@@ -4,7 +4,7 @@ A site or another add-on can offer its own way of showing a Filtered List block 
 
 1. Write a Blade view that renders the items. The block includes it inside its own markup, after the search form and the result count, and passes it the same variables the built-in styles use:
 
-   - `$cards`: one entry per item with a name, in table order. Each holds `item` (the item, with `name`, `subtitle`, `group`, `subgroup`, `description` and `url`, and `displayName()` for the name with its subtitle), `facts` (the facts a card shows, each with a `label` and `values`), `summary` (the group and facts on one line, as the compact list shows them), `cells` (the table's cells), `attributes` (what the script filters by) and `index`.
+   - `$cards`: one entry per item with a name, in alphabetical order by name, with numbers in a name compared by value ("Item 2" before "Item 10"). Each holds `item` (the item, with `name`, `subtitle`, `group`, `subgroup`, `description` and `url`, and `displayName()` for the name with its subtitle), `facts` (the facts a card shows, each with a `label` and `values`), `summary` (the group and facts on one line, as the compact list shows them), `cells` (the table's cells), `attributes` (what the script filters by) and `index`.
    - `$headers` and `$nameHeader`: the table's column headers.
    - `$id`, `$heading`, `$plural`, `$style`: the block's element id, heading, plural noun and the chosen style's slug.
 
