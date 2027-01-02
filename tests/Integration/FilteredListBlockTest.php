@@ -149,7 +149,10 @@ it('lists Filtered List once in the picker, in the Interactive group', function 
             'display' => 'Filtered List',
             'instructions' => 'A searchable, filterable list of cards, a compact list or a sortable table, read from a table entry',
             'icon' => 'filter',
-            'fields' => [['import' => 'aether-filtered-list::uamsweb_block_filtered_list']],
+            'fields' => [
+                ['import' => 'aether-filtered-list::uamsweb_block_filtered_list'],
+                ['handle' => 'block_anchor', 'field' => 'aether-page-builder::uamsweb_common_block.block_anchor'],
+            ],
         ]);
 });
 
